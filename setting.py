@@ -3,8 +3,6 @@ MAXPOSTER_TOKEN = 'YXV0b3Zla19sYWRhQG1heHBvc3Rlci5ydTpzZERGNzYxIUdramhmMQ'
 
 # Настройки запросов
 MAXPOSTER_BASE_URL = "https://api.maxposter.ru/partners-api"
-DEFAULT_LIMIT = 50
-DEFAULT_DAYS_RANGE = 90  # за сколько дней загружать авто по умолчанию
 
 # Проверка токена при импорте (опционально)
 if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
@@ -13,6 +11,14 @@ if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
         "⚠️ MAXPOSTER_TOKEN не настроен! Укажи реальный токен в setting.py",
         RuntimeWarning
     )
+
+# Прокси настройки (SOCKS5)
+PROXY_CONFIG = {
+    "host": "45.112.192.105",
+    "port": 55410,
+    "login": "gtg",          # или None, если без авторизации
+    "password": "gtg"        # или None
+}
 
 PHOTO_ZONE = -1002035715739 # Фотозона
 CHINA = -1002032745903 # Китайцы

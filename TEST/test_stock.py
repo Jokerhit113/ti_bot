@@ -1,12 +1,9 @@
 # test_stock.py
 import asyncio
 import logging
-
-from TEST.maxposter_api import MaxPosterAPI, VehicleInfo
 from setting import MAXPOSTER_TOKEN
+from TEST.maxposter_api import MaxPosterAPI, VehicleInfo
 
-
-# Настройка логирования
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(message)s",
@@ -16,10 +13,9 @@ logger = logging.getLogger(__name__)
 
 
 async def test_get_vehicles():
-    """Тест получения списка авто со склада"""
-    logger.info("🚀 Запуск теста")
+    """Тест получения ВСЕХ авто со всеми полями"""
+    logger.info("🚀 Запуск теста с полным набором полей")
 
-    # Проверка токена
     if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
         logger.error("❌ Токен не настроен! Укажи реальный токен в setting.py")
         return []
@@ -28,41 +24,55 @@ async def test_get_vehicles():
 
     try:
         vehicles: list[VehicleInfo] = await api.get_vehicles_from_stock(
-            limit=200,
-            offset=0,
-            status="all"
+            status="active",
+            max_vehicles=None,
+            return_raw=False  # True если нужны сырые данные для отладки
         )
 
-        logger.info(f"✅ Обработано: {len(vehicles)} автомобилей")
+        logger.info(f"✅ Загружено: {len(vehicles)} автомобилей")
 
         if not vehicles:
-            print("\n⚠️ Список пуст. Проверь:")
-            print("   • Токен и права доступа")
-            print("   • Наличие авто за выбранный период")
-            print("   • Фильтры API")
+            print("\n⚠️ Список пуст")
             return []
 
-        # Статистика по статусам
+        # 📊 Статистика
         status_counts = {}
         for v in vehicles:
             status_counts[v.status] = status_counts.get(v.status, 0) + 1
 
-        print(f"\n📊 Статистика по статусам:")
+        print(f"\n{'=' * 80}")
+        print(f"📊 СТАТИСТИКА ПО СТАТУСАМ")
+        print(f"{'=' * 80}")
         for status, count in sorted(status_counts.items(), key=lambda x: -x[1]):
-            print(f"   {status}: {count}")
+            percentage = (count / len(vehicles)) * 100
+            print(f"   {status}: {count} ({percentage:.1f}%)")
 
-        # Вывод списка
-        print(f"\n🚗 Автомобили ({len(vehicles)}):")
-        print("─" * 70)
+        # 🚗 Полный список со всеми полями
+        print(f"\n{'=' * 80}")
+        print(f"🚗 СПИСОК АВТОМОБИЛЕЙ ({len(vehicles)})")
+        print(f"{'=' * 80}")
 
         for i, v in enumerate(vehicles, 1):
-            price_str = f"{v.price:,} ₽" if v.price else "Цена не указана"
-            print(f"\n{i}. {v.brand} {v.model} ({v.year})")
-            print(f"   VIN:    {v.vin}")
-            print(f"   Статус: {v.status}")
-            print(f"   Цена:   {price_str}")
-            if v.acquisition_date:
-                print(f"   Поступление: {v.acquisition_date[:10]}")
+            print(f"\n{'─' * 80}")
+            print(f"{i}. {v.brand} {v.model} ({v.year})")
+            print(f"{'─' * 80}")
+            print(f"   🚗 VIN:           {v.vin}")
+            print(f"   📏 Пробег:        {v.mileage:,} км" if v.mileage else "   📏 Пробег:        Не указан")
+            print(f"   💰 Цена:          {v.price:,} ₽" if v.price else "   💰 Цена:          Не указана")
+            print(f"   🏷️ Статус:         {v.status}")
+            print(f"   ✅ В продаже:     {'Да' if v.is_in_sale else 'Нет'}")
+            print(f"   📄 Контракт:      {v.contract_type}")
+            print(f"   📍 Источник:      {v.source}")
+            print(f"   📅 Поступление:   {v.acquisition_date[:10] if v.acquisition_date else 'Не указано'}")
+            print(f"   ⏱️ На складе:      {v.days_on_stock} дн.")
+            print(f"   📝 Заметки:       {v.notice}" if len(
+                v.notice) else f"   📝 Заметки:       {v.notice}" if v.notice else "   📝 Заметки:       Нет")
+            print(f"   📸 Фото:          {v.first_photo if v.first_photo else 'Нет'}")
+            print(f"   🔧 ID в API:      {v.vehicle_id}")
+            try:
+                print(f"   🏷️ Теги:           {', '.join(v.tags) if v.tags else 'Нет'}")
+            except TypeError as e:
+                print(f"Ошибка с тэгами {e}")
 
         return vehicles
 

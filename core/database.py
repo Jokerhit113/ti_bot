@@ -43,4 +43,3 @@ async def init_db():
     """Создаёт все таблицы в БД"""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    print("✅ База данных инициализирована")

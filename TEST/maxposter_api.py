@@ -3,79 +3,54 @@ import aiohttp
 import logging
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass
 class VehicleInfo:
-    """Модель данных об автомобиле"""
-    brand: str
-    model: str
-    vin: str
-    year: int
-    status: str
-    price: Optional[int] = None
+    """
+    Полная модель данных об автомобиле из МАХ Poster
+    Все поля из ТЗ
+    """
+    # 🚗 Основные данные
+    brand: str = "Не указано"  # Марка
+    model: str = "Не указано"  # Модель
+    year: int = 0  # Год выпуска
+    mileage: int = 0  # Пробег
+    vin: str = "Не указан"  # VIN-код
+
+
+    # 📋 Дополнительная информация
+    source: str = "Не указан"  # Источник поступления
+    notice: str = ""  # Заметки (текст)
+    status: str = "Не определён"  # Статус на складе
+    contract_type: str = "Не указан"  # Тип контракта
+
+    # 📅 Даты и сроки
+    acquisition_date: Optional[str] = None  # Дата приобретения
+    days_on_stock: int = 0  # Дней на складе
+
+    # 💰 Продажа
+    price: Optional[int] = None  # Цена
+    is_in_sale: bool = False  # Авто "в продаже" (isInSale)
+
+    # # 🏷️ Мета-данные
+    photos: List[str] = field(default_factory=list)  # Все фото
+    first_photo: Optional[str] = None  # Только первая фотография
+    tags: List[str] = field(default_factory=list)  # Теги объявления
+
+    # 🔧 Системные поля
     vehicle_id: Optional[int] = None
-    acquisition_date: Optional[str] = None
-    raw_data: Optional[Dict[str, Any]] = None
-
-
-def _parse_vehicle_status(vehicle: Dict[str, Any]) -> str:
-    """Парсит статус автомобиля из ответа API"""
-    statuses = vehicle.get('statuses') or {}
-
-    # 🔧 Ремонт
-    in_repair = statuses.get('inRepair')
-    if in_repair is True:
-        return "🔧 Ремонт"
-    if isinstance(in_repair, dict) and in_repair.get('isActive'):
-        return "🔧 Ремонт"
-
-    # ⚙️ Подготовка
-    for field in ['inPresalePreparation', 'preparation', 'inPreparation']:
-        val = statuses.get(field)
-        if val is True:
-            return "⚙️ Подготовка"
-        if isinstance(val, dict) and val.get('isActive'):
-            return "⚙️ Подготовка"
-
-    # 🔒 Резерв
-    in_reserve = statuses.get('inReserve')
-    if in_reserve is True:
-        return "🔒 Резерв"
-    if isinstance(in_reserve, dict) and in_reserve.get('isActive'):
-        return "🔒 Резерв"
-
-    # ❌ Архив / Продан
-    if statuses.get('isArchived') is True or statuses.get('isSold') is True:
-        return "❌ Архив"
-
-    # ✅ В продаже
-    if vehicle.get('isInSale') is True:
-        return "✅ В продаже"
-    if vehicle.get('availability') in ['available', 'in_stock', 'active', 'on_stock']:
-        return "✅ В продаже"
-    if statuses.get('inSale') is True:
-        return "✅ В продаже"
-
-    # Если нет статусов, но есть цена — считаем "В продаже"
-    if not any(statuses.values()) and vehicle.get('price') and vehicle['price'] > 0:
-        return "✅ В продаже"
-
-    # ❓ Неизвестный статус
-    active_statuses = [k for k, v in statuses.items() if v]
-    if active_statuses:
-        return f"❓ Другое ({', '.join(active_statuses)})"
-
-    return "❓ Статус не определён"
+    raw_data: Optional[Dict[str, Any]] = None  # Сырые данные для отладки
 
 
 class MaxPosterAPI:
     """Асинхронный клиент для API МАХ Poster"""
 
     BASE_URL = "https://api.maxposter.ru/partners-api"
+    MAX_LIMIT = 100  # Максимальный лимит за один запрос по API
 
     def __init__(self, auth_token: str):
         if not auth_token:
@@ -95,36 +70,20 @@ class MaxPosterAPI:
             )
         return self._session
 
-    async def get_vehicles_from_stock(
+    async def _fetch_vehicles_page(
             self,
-            limit: int = 50,
-            offset: int = 0,
-            status: str = "all",
-            date_from: Optional[datetime] = None,
-            date_to: Optional[datetime] = None,
-            return_raw: bool = False
-    ) -> List[VehicleInfo]:
-        """
-        Получение списка автомобилей со склада
-
-        :param limit: Количество записей (макс. 100)
-        :param offset: смещение для пагинации
-        :param status: 'all' | 'active' | 'archive'
-        :param date_from: фильтр по дате поступления
-        :param date_to: фильтр по дате поступления
-        :param return_raw: если True — сохраняет сырые данные в raw_data
-        """
+            limit: int,
+            offset: int,
+            status: str,
+            date_from: datetime,
+            date_to: datetime
+    ) -> List[Dict[str, Any]]:
+        """Получает одну страницу данных от API"""
         session = await self._get_session()
         url = f"{self.BASE_URL}/vehicles/{status}"
 
-        # Даты по умолчанию
-        if date_from is None:
-            date_from = datetime.now() - timedelta(days=700)
-        if date_to is None:
-            date_to = datetime.now()
-
         payload = {
-            "limit": min(limit, 100),
+            "limit": limit,
             "offset": offset,
             "filters": [
                 {
@@ -139,46 +98,223 @@ class MaxPosterAPI:
             "orders": ["-acquisitionDate"]
         }
 
-        logger.info(f"📡 Запрос: {url} | limit={limit}, offset={offset}")
+        async with session.post(url, json=payload) as response:
+            if response.status != 200:
+                error_text = await response.text()
+                logger.error(f"❌ API Error {response.status}: {error_text[:300]}")
+                return []
 
-        try:
-            async with session.post(url, json=payload) as response:
-                response_text = await response.text()
+            data = await response.json()
+            return data.get('data', {}).get('vehicles', [])
 
-                if response.status != 200:
-                    logger.error(f"❌ API Error {response.status}: {response_text[:300]}")
-                    return []
+    async def get_vehicles_from_stock(
+            self,
+            status: str = "active",
+            date_from: Optional[datetime] = None,
+            date_to: Optional[datetime] = None,
+            max_vehicles: Optional[int] = None,
+            return_raw: bool = False
+    ) -> List[VehicleInfo]:
+        """
+        Получение ВСЕХ автомобилей со склада с автоматической пагинацией
 
-                data = await response.json()
-                vehicles_raw = data.get('data', {}).get('vehicles', [])
+        :param status: 'all' | 'active' | 'archive'
+        :param date_from: фильтр по дате поступления
+        :param date_to: фильтр по дате поступления
+        :param max_vehicles: максимальное количество авто (None = все)
+        :param return_raw: если True — сохраняет сырые данные в raw_data
+        """
+        if date_from is None:
+            date_from = datetime.now() - timedelta(days=1000)  # Увеличил до года
+        if date_to is None:
+            date_to = datetime.now()
 
-                logger.info(f"✅ Получено {len(vehicles_raw)} записей")
+        all_vehicles_raw = []
+        offset = 0
+        page = 0
 
-                result = []
-                for v in vehicles_raw:
-                    status_text = _parse_vehicle_status(v)
+        logger.info(f"📡 Начало загрузки авто | status={status}")
 
-                    vehicle_info = VehicleInfo(
-                        brand=v.get('brand', {}).get('name', 'Не указано'),
-                        model=v.get('model', {}).get('name', 'Не указано'),
-                        vin=v.get('vin', 'Не указан'),
-                        year=v.get('year', 0),
-                        status=status_text,
-                        price=v.get('price'),
-                        vehicle_id=v.get('id'),
-                        acquisition_date=v.get('acquisitionDate'),
-                        raw_data=v if return_raw else None
-                    )
-                    result.append(vehicle_info)
+        while True:
+            page += 1
+            logger.info(f"📄 Загрузка страницы #{page} (offset={offset})")
 
-                return result
+            vehicles_page = await self._fetch_vehicles_page(
+                limit=self.MAX_LIMIT,
+                offset=offset,
+                status=status,
+                date_from=date_from,
+                date_to=date_to
+            )
 
-        except aiohttp.ClientError as e:
-            logger.error(f"🌐 Network error: {e}")
-            return []
-        except Exception as e:
-            logger.error(f"💥 Error: {type(e).__name__}: {e}", exc_info=True)
-            return []
+            if not vehicles_page:
+                logger.info(f"✅ Загрузка завершена. Пустая страница #{page}")
+                break
+
+            all_vehicles_raw.extend(vehicles_page)
+            logger.info(f"   +{len(vehicles_page)} авто (всего: {len(all_vehicles_raw)})")
+
+            if len(vehicles_page) < self.MAX_LIMIT:
+                logger.info(f"✅ Загрузка завершена. Последняя страница #{page}")
+                break
+
+            if max_vehicles and len(all_vehicles_raw) >= max_vehicles:
+                logger.info(f"✅ Достигнут лимит max_vehicles={max_vehicles}")
+                all_vehicles_raw = all_vehicles_raw[:max_vehicles]
+                break
+
+            offset += self.MAX_LIMIT
+
+        logger.info(f"🎯 Всего загружено: {len(all_vehicles_raw)} автомобилей")
+
+        # Парсим в VehicleInfo
+        result = []
+        for v in all_vehicles_raw:
+            vehicle_info = self._parse_vehicle_data(v, return_raw=return_raw)
+            result.append(vehicle_info)
+
+        return result
+
+    def _parse_vehicle_data(self, vehicle: Dict[str, Any], return_raw: bool = False) -> VehicleInfo:
+        """
+        Парсит все поля автомобиля из ответа API
+
+        :param vehicle: сырые данные автомобиля от API
+        :param return_raw: сохранять ли сырые данные
+        :return: VehicleInfo со всеми заполненными полями
+        """
+        # 🚗 Основные данные
+        brand = vehicle.get('brand', {}).get('name', 'Не указано')
+        model = vehicle.get('model', {}).get('name', 'Не указано')
+        year = vehicle.get('year', 0)
+        mileage = vehicle.get('mileage', 0)
+        vin = vehicle.get('vin', 'Не указан')
+
+
+        # 📋 Источник поступления
+        source = vehicle.get('leadSource', {}).get('name', 'Не указан')
+
+        # 📝 Заметки
+        notice = vehicle.get('noticePlain', '') or vehicle.get('notice', '') or 'Не прописаны'
+
+        # 🏷️ Статус на складе
+        status = self._parse_vehicle_status(vehicle)
+
+        # 📄 Тип контракта
+        contract_type = vehicle.get('acquisitionSource', 'Не указан')
+
+        # 📅 Дата приобретения
+        acquisition_date = vehicle.get('acquisitionDate', 'Не указана')
+
+        # ⏱️ Дней на складе (вычисляем)
+        days_on_stock = vehicle.get('daysInStock', 0)
+
+        # 💰 Цена и продажа
+        price = vehicle.get('price')
+        is_in_sale = vehicle.get('isInSale', False)
+
+        # 🏷️ Теги объявления — 🔧 ИСПРАВЛЕНО под документацию API
+        tags_raw = vehicle.get('tags', []) or []
+        tags = []
+        for tag in tags_raw:
+            if isinstance(tag, dict):
+                # Извлекаем name из объекта VehicleTag
+                tag_name = tag.get('name')
+                if tag_name:
+                    tags.append(str(tag_name))
+            else:
+                # Если вдруг придёт строка
+                tags.append(str(tag))
+
+        # 📸 Фотографии
+        photos = vehicle.get('photos', []) or []
+        if not photos:
+            photos = vehicle.get('images', []) or []
+
+        # Извлекаем URL первой фотографии
+        first_photo = None
+        if photos:
+            if isinstance(photos[0], dict):
+                first_photo = photos[0].get('url') or photos[0].get('imageUrl')
+            else:
+                first_photo = photos[0]
+
+        # 🔧 Системные поля
+        vehicle_id = vehicle.get('id')
+
+        return VehicleInfo(
+            brand=brand,
+            model=model,
+            year=year,
+            mileage=mileage,
+            vin=vin,
+            source=source,
+            notice=notice,
+            status=status,
+            contract_type=contract_type,
+            acquisition_date=acquisition_date,
+            days_on_stock=days_on_stock,
+            price=price,
+            is_in_sale=is_in_sale,
+            tags=tags,
+            photos=photos,
+            first_photo=first_photo,
+            vehicle_id=vehicle_id,
+            raw_data=vehicle if return_raw else None
+        )
+
+
+
+    def _parse_vehicle_status(self, vehicle: Dict[str, Any]) -> str:
+        """
+        Парсит статус автомобиля из ответа API
+        """
+        statuses = vehicle.get('statuses') or {}
+
+        # 🔧 Ремонт
+        in_repair = statuses.get('inRepair')
+        if in_repair is True:
+            return "🔧 Ремонт"
+        if isinstance(in_repair, dict) and in_repair.get('isActive'):
+            return "🔧 Ремонт"
+
+        # ⚙️ Подготовка
+        for field in ['inPresalePreparation', 'preparation', 'inPreparation']:
+            val = statuses.get(field)
+            if val is True:
+                return "⚙️ Подготовка"
+            if isinstance(val, dict) and val.get('isActive'):
+                return "⚙️ Подготовка"
+
+        # 🔒 Резерв
+        in_reserve = statuses.get('inReserve')
+        if in_reserve is True:
+            return "🔒 Резерв"
+        if isinstance(in_reserve, dict) and in_reserve.get('isActive'):
+            return "🔒 Резерв"
+
+        # ❌ Архив / Продан
+        if statuses.get('isArchived') is True or statuses.get('isSold') is True:
+            return "❌ Архив"
+
+        # ✅ В продаже
+        if vehicle.get('isInSale') is True:
+            return "✅ В продаже"
+        if vehicle.get('availability') in ['available', 'in_stock', 'active', 'on_stock']:
+            return "✅ В продаже"
+        if statuses.get('inSale') is True:
+            return "✅ В продаже"
+
+        # Если нет статусов, но есть цена — считаем "В продаже"
+        if not any(statuses.values()) and vehicle.get('price') and vehicle['price'] > 0:
+            return "✅ В продаже"
+
+        # ❓ Неизвестный статус
+        active_statuses = [k for k, v in statuses.items() if v]
+        if active_statuses:
+            return f"❓ Другое ({', '.join(active_statuses)})"
+
+        return "❓ Статус не определён"
 
     async def close(self):
         """Закрытие сессии"""
