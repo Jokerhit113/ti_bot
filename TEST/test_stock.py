@@ -37,15 +37,20 @@ async def test_get_vehicles():
 
         # 📊 Статистика
         status_counts = {}
+        is_in_sale_counts = {}
         for v in vehicles:
             status_counts[v.status] = status_counts.get(v.status, 0) + 1
 
         print(f"\n{'=' * 80}")
         print(f"📊 СТАТИСТИКА ПО СТАТУСАМ")
         print(f"{'=' * 80}")
-        for status, count in sorted(status_counts.items(), key=lambda x: -x[1]):
+        for sale, count in sorted(is_in_sale_counts.items(), key=lambda x: -x[1]):
             percentage = (count / len(vehicles)) * 100
-            print(f"   {status}: {count} ({percentage:.1f}%)")
+            print(f'   {sale}: {count} ({percentage:.1f}%)')
+
+        # for status, count in sorted(status_counts.items(), key=lambda x: -x[1]):
+        #     percentage = (count / len(vehicles)) * 100
+        #     print(f"   {status}: {count} ({percentage:.1f}%)")
 
         # 🚗 Полный список со всеми полями
         print(f"\n{'=' * 80}")
@@ -53,6 +58,24 @@ async def test_get_vehicles():
         print(f"{'=' * 80}")
 
         for i, v in enumerate(vehicles, 1):
+            if v.contract_type == "trade_in_new":
+                contract_type = ("Trade-In на новую\n"
+                                 "ИП Антонов")
+            elif v.contract_type == "trade_in_used":
+                contract_type = ("Trade-In с пробегом\n"
+                                 "ИП Маврин")
+            elif v.contract_type == "buyout":
+                contract_type = ("Выкуп\n"
+                                 "ИП Маврин")
+            elif v.contract_type == "commission":
+                contract_type = ("Комиссия\n"
+                                 "ИП Антонов")
+            elif v.contract_type == "own":
+                contract_type = ("Собственный парк\n"
+                                 "ООО Автовек")
+            else:
+                contract_type = "Не указан"
+
             print(f"\n{'─' * 80}")
             print(f"{i}. {v.brand} {v.model} ({v.year})")
             print(f"{'─' * 80}")
@@ -61,7 +84,7 @@ async def test_get_vehicles():
             print(f"   💰 Цена:          {v.price:,} ₽" if v.price else "   💰 Цена:          Не указана")
             print(f"   🏷️ Статус:         {v.status}")
             print(f"   ✅ В продаже:     {'Да' if v.is_in_sale else 'Нет'}")
-            print(f"   📄 Контракт:      {v.contract_type}")
+            print(f"   📄 Контракт:      {contract_type}")
             print(f"   📍 Источник:      {v.source}")
             print(f"   📅 Поступление:   {v.acquisition_date[:10] if v.acquisition_date else 'Не указано'}")
             print(f"   ⏱️ На складе:      {v.days_on_stock} дн.")

@@ -30,12 +30,28 @@ class User(Base):
     user_id = Column(BigInteger, unique=True, index=True, nullable=False)
     user_nickname = Column(String, nullable=False)
     user_fullname = Column(String, nullable=False)
+
+# --- Таблица автомобилей на складе ---
+class Warehouse(Base):
+    __tablename__ = 'warehouse'
+    id = Column(Integer, primary_key=True, autoincrement=True)
     march = Column(String, nullable=False)
     model = Column(String, nullable=False)
     vin = Column(String, nullable=False)
     mileage = Column(String, nullable=False)
     photo = Column(String, nullable=True)
     tusk_preparation = Column(String, nullable=True)
+
+
+# --- Таблица автомобилей на осмотре ---
+class Carinspection(Base):
+    __tablename__ = 'car_inspection'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    march = Column(String, nullable=False)
+    model = Column(String, nullable=False)
+    vin = Column(String, nullable=False)
+    mileage = Column(String, nullable=False)
+    photo = Column(String, nullable=True)
 
 
 # --- Инициализация БД ---

@@ -17,54 +17,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-async def create_bot_with_proxy(token: str, proxy: dict) -> tuple[Bot, ProxyConnector]:
-    """
-    Создаёт бота с настройками прокси
-    :param token:
-    :param proxy: dict с ключами: host, port, login, password
-    """
-    # Формируем URL прокси
-    auth = ""
-    if proxy.get("login") and proxy.get("password"):
-        auth = f"{proxy['login']}:{proxy['password']}@"
-
-    proxy_url = f"socks5://{auth}{proxy['host']}:{proxy['port']}"
-
-    # Создаём коннектор
-    connector = ProxyConnector.from_url(proxy_url)
-
-    # Создаём бота с кастомным коннектором
-    bot = Bot(
-        token=token,
-        session_settings={"connector": connector},
-        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
-    )
-
-    # 🔍 Тест соединения с Telegram
-    try:
-        me = await bot.me()
-        logger.info(f"✅ Бот @{me.username} подключён через прокси")
-    except Exception as e:
-        logger.error(f"❌ Ошибка подключения через прокси: {e}")
-        await connector.close()
-        raise
-
-    return bot, connector
-
-
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
 async def main():
     # 1. Инициализация БД
     await init_db()
     logger.info("🗄️ База данных подключена")
-
-    # 2. Создаём бота с прокси
-    bot, connector = await create_bot_with_proxy(
-        token=TOKEN,
-        proxy=PROXY_CONFIG
-    )
-
-    # 3. Инициализация диспетчера
-    dp = Dispatcher()
 
     # 👇 Здесь регистрируй хендлеры:
     dp.include_router(command_router)
@@ -80,8 +38,7 @@ async def main():
     finally:
         # 🔌 Корректное закрытие соединений
         logger.info("🧹 Завершение работы...")
-        await bot.session.close()  # Закрывает и connector тоже
-        await connector.close()  # На всякий случай явно
+        await bot.session.close()
         logger.info("✅ Бот остановлен")
 
 

@@ -14,10 +14,10 @@ if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
 
 # Прокси настройки (SOCKS5)
 PROXY_CONFIG = {
-    "host": "45.112.192.105",
-    "port": 55410,
-    "login": "gtg",          # или None, если без авторизации
-    "password": "gtg"        # или None
+    "host": "92.249.15.40",
+    "port": 62799,
+    "login": "CVhn8C9u",          # или None, если без авторизации
+    "password": "N9xHf3d3"        # или None
 }
 
 PHOTO_ZONE = -1002035715739 # Фотозона

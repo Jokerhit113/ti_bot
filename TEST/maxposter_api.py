@@ -271,6 +271,13 @@ class MaxPosterAPI:
         """
         statuses = vehicle.get('statuses') or {}
 
+        # Подготовка контента
+        in_content = statuses.get('inContent')
+        if in_content is True:
+            return "Подготовка контента"
+        if isinstance(in_content, dict) and in_content.get('isActive'):
+            return "Подготовка контента"
+
         # 🔧 Ремонт
         in_repair = statuses.get('inRepair')
         if in_repair is True:
@@ -278,13 +285,12 @@ class MaxPosterAPI:
         if isinstance(in_repair, dict) and in_repair.get('isActive'):
             return "🔧 Ремонт"
 
-        # ⚙️ Подготовка
-        for field in ['inPresalePreparation', 'preparation', 'inPreparation']:
-            val = statuses.get(field)
-            if val is True:
-                return "⚙️ Подготовка"
-            if isinstance(val, dict) and val.get('isActive'):
-                return "⚙️ Подготовка"
+        # ⚙️ Предпродажная Подготовка
+        in_preparation = statuses.get('inPresalePreparation')
+        if in_preparation is True:
+            return "⚙️ Подготовка"
+        if isinstance(in_preparation, dict) and in_preparation.get('isActive'):
+            return "⚙️ Подготовка"
 
         # 🔒 Резерв
         in_reserve = statuses.get('inReserve')
@@ -293,21 +299,30 @@ class MaxPosterAPI:
         if isinstance(in_reserve, dict) and in_reserve.get('isActive'):
             return "🔒 Резерв"
 
-        # ❌ Архив / Продан
-        if statuses.get('isArchived') is True or statuses.get('isSold') is True:
-            return "❌ Архив"
+        # Логистика
+        in_logistics = statuses.get('inLogistics')
+        if in_logistics is True:
+            return "Логистика"
+        if isinstance(in_logistics, dict) and in_logistics.get('isActive'):
+            return "Логистика"
+
+        # Юристы
+        in_legal = statuses.get('inLegal')
+        if in_legal is True:
+            return "Юридические проблемы"
+        if isinstance(in_legal, dict) and in_legal.get('isActive'):
+            return "Юридические проблемы"
+
+        # Прочие проблемы
+        in_problems = statuses.get('inProblems')
+        if in_problems is True:
+            return "Прочие проблемы"
+        if isinstance(in_problems, dict) and in_problems.get('isActive'):
+            return "Прочие проблемы"
 
         # ✅ В продаже
         if vehicle.get('isInSale') is True:
-            return "✅ В продаже"
-        if vehicle.get('availability') in ['available', 'in_stock', 'active', 'on_stock']:
-            return "✅ В продаже"
-        if statuses.get('inSale') is True:
-            return "✅ В продаже"
-
-        # Если нет статусов, но есть цена — считаем "В продаже"
-        if not any(statuses.values()) and vehicle.get('price') and vehicle['price'] > 0:
-            return "✅ В продаже"
+            return "✅ Авто в продаже"
 
         # ❓ Неизвестный статус
         active_statuses = [k for k, v in statuses.items() if v]
