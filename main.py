@@ -1,49 +1,105 @@
 # main.py
 import asyncio
 import logging
+import signal
+import sys
 from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiohttp_socks import ProxyConnector
-from core.database import init_db
-from setting import TOKEN, PROXY_CONFIG
-from user_menu.command import command_router
 
-# Настройка логирования
+from database.session import init_db, close_db
+from services.sync_service import SyncService
+from setting import BOT_TOKEN, MAXPOSTER_TOKEN
+
+# ✅ Настройка логирования
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s | %(levelname)-8s | %(message)s"
+    format="%(asctime)s | %(levelname)-8s | %(message)s",
+    datefmt="%H:%M:%S"
 )
 logger = logging.getLogger(__name__)
 
+# Глобальные объекты
+bot: Bot = None
+dp: Dispatcher = None
+sync_service: SyncService = None
 
-bot = Bot(token=TOKEN)
-dp = Dispatcher()
-async def main():
+
+async def on_startup():
+    """Инициализация при запуске"""
+    global bot, dp, sync_service
+
+    logger.info("🚀 Запуск приложения...")
+
     # 1. Инициализация БД
     await init_db()
     logger.info("🗄️ База данных подключена")
 
-    # 👇 Здесь регистрируй хендлеры:
-    dp.include_router(command_router)
-
+    # 2. Создание бота
+    bot = Bot(
+        token=BOT_TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML)
+    )
 
     try:
-        logger.info("🚀 Запуск polling...")
-        await dp.start_polling(bot)
-
-    except KeyboardInterrupt:
-        logger.info("🛑 Получен сигнал остановки")
-
-    finally:
-        # 🔌 Корректное закрытие соединений
-        logger.info("🧹 Завершение работы...")
+        me = await bot.me()
+        logger.info(f"✅ Бот @{me.username} подключён")
+    except Exception as e:
+        logger.error(f"❌ Ошибка подключения бота: {e}")
         await bot.session.close()
-        logger.info("✅ Бот остановлен")
+        raise
+
+    # 3. Создание диспетчера с FSM хранилищем
+    dp = Dispatcher(storage=MemoryStorage())
+
+    # 4. Подключаем хендлеры
+    from handlers import router
+    dp.include_router(router)
+
+    # 5. Запуск синхронизации
+    sync_service = SyncService(api_token=MAXPOSTER_TOKEN)
+    sync_service.start()
+
+    logger.info("✅ Приложение готово к работе!")
+
+
+async def on_shutdown():
+    """Завершение работы"""
+    global bot, sync_service
+
+    logger.info("🛑 Завершение работы...")
+
+    if sync_service:
+        await sync_service.stop()
+
+    if bot:
+        await bot.session.close()
+        logger.info("🔌 Сессия бота закрыта")
+
+    await close_db()
+    logger.info("✅ Приложение остановлено")
+
+
+async def main():
+    """Точка входа"""
+    await on_startup()
+
+    try:
+        await dp.start_polling(bot)
+    except KeyboardInterrupt:
+        logger.info("🛑 Получен сигнал остановки (Ctrl+C)")
+    finally:
+        await on_shutdown()
 
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        print("🛑 Бот остановлен")
+    if sys.platform != "win32":
+        loop = asyncio.get_event_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            loop.add_signal_handler(
+                sig,
+                lambda: asyncio.create_task(on_shutdown())
+            )
+
+    asyncio.run(main())

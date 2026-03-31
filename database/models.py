@@ -1,0 +1,68 @@
+# database/models.py
+from sqlalchemy import Integer, String, DateTime, Boolean, ForeignKey, Text, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
+from typing import Optional
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Vehicle(Base):
+    """Модель автомобиля для БД"""
+    __tablename__ = "vehicles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    # 🚗 Основные данные
+    vin: Mapped[str] = mapped_column(String(17), index=True, unique=True)  # VIN — уникальный ключ
+    brand: Mapped[str] = mapped_column(String(50), default="Не указано")
+    model: Mapped[str] = mapped_column(String(50), default="Не указано")
+    modification: Mapped[str] = mapped_column(String(50), default="Не указано")
+    year: Mapped[int] = mapped_column(Integer, default=0)
+    mileage: Mapped[int] = mapped_column(Integer, default=0)
+
+    # 📋 Дополнительная информация
+    source: Mapped[str] = mapped_column(String(100), default="Не указан")
+    notice: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(50), default="Не определён")
+    contract_type: Mapped[str] = mapped_column(String(100), default="Не указан")
+
+    # 📅 Даты и сроки
+    acquisition_date: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    days_on_stock: Mapped[int] = mapped_column(Integer, default=0)
+
+    # 💰 Продажа
+    price: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    is_in_sale: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    # 🏷️ Мета-данные
+    tags: Mapped[str] = mapped_column(Text, default="")  # Храним как JSON-строку
+    photos: Mapped[str] = mapped_column(Text, default="")  # Храним как JSON-строку
+    first_photo: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+
+    # 🔧 Системные поля
+    vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # ID из API
+
+    # 🕐 Временные метки
+    created_at: Mapped[DateTime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now()
+    )
+    updated_at: Mapped[DateTime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+    synced_at: Mapped[Optional[DateTime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )  # Время последней синхронизации
+
+    __table_args__ = (
+        UniqueConstraint('vin', name='uq_vehicles_vin'),
+    )
+
+    def __repr__(self):
+        return f"<Vehicle {self.brand} {self.model} ({self.vin})>"

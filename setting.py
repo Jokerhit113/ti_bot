@@ -1,8 +1,15 @@
-TOKEN = "5837320526:AAE2A0zNs08qzP4nkwUymAYM4ycUWBu2RBs"
+import os
+
+BOT_TOKEN = "5837320526:AAE2A0zNs08qzP4nkwUymAYM4ycUWBu2RBs"
 MAXPOSTER_TOKEN = 'YXV0b3Zla19sYWRhQG1heHBvc3Rlci5ydTpzZERGNzYxIUdramhmMQ'
 
 # Настройки запросов
 MAXPOSTER_BASE_URL = "https://api.maxposter.ru/partners-api"
+
+DATABASE_URL = f"sqlite+aiosqlite:///database/database.db"
+
+# ⏱️ Интервал синхронизации (секунды)
+SYNC_INTERVAL = 180  # 3 минуты
 
 # Проверка токена при импорте (опционально)
 if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
@@ -11,14 +18,6 @@ if not MAXPOSTER_TOKEN or MAXPOSTER_TOKEN == "your_basic_auth_token_here":
         "⚠️ MAXPOSTER_TOKEN не настроен! Укажи реальный токен в setting.py",
         RuntimeWarning
     )
-
-# Прокси настройки (SOCKS5)
-PROXY_CONFIG = {
-    "host": "92.249.15.40",
-    "port": 62799,
-    "login": "CVhn8C9u",          # или None, если без авторизации
-    "password": "N9xHf3d3"        # или None
-}
 
 PHOTO_ZONE = -1002035715739 # Фотозона
 CHINA = -1002032745903 # Китайцы
