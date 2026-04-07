@@ -1,0 +1,17 @@
+❓ Другое ({
+'inReserve': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inPresalePreparation': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inContent': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inRepair': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inLogistics': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inLegal': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inProblems': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None}})
+
+❓ Другое
+({'inReserve': {'isActive': True, 'activeTo': '2026-04-08T13:21:27+03:00', 'creationComment': 'test', 'responsibleUser': {'id': 15129, 'firstName': 'Кирилл', 'lastName': 'Исламгулов', 'middleName': '', 'email': 'jokerhit@bk.ru'}},
+'inPresalePreparation': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inContent': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inRepair': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inLogistics': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None},
+'inLegal': {'isActive': True, 'activeTo': '2026-04-08T13:21:40+03:00', 'creationComment': 'test', 'responsibleUser': {'id': 15129, 'firstName': 'Кирилл', 'lastName': 'Исламгулов', 'middleName': '', 'email': 'jokerhit@bk.ru'}},
+'inProblems': {'isActive': False, 'activeTo': None, 'creationComment': None, 'responsibleUser': None}})

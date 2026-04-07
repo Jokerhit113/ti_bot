@@ -273,6 +273,7 @@ class MaxPosterAPI:
             return "✅ Авто в продаже"
 
         active_statuses = [k for k, v in statuses.items() if v]
+
         if active_statuses:
             return f"❓ Другое ({', '.join(active_statuses)})"
 
