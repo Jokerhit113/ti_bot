@@ -9,6 +9,14 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from database.session import init_db, close_db
+from handlers.back_menu import back_menu_router
+from handlers.delete_message import delete_message_router
+from handlers.main_menu import main_menu_router
+from handlers.search_to_vin import search_to_vin_router
+from handlers.statistic import statistic_router
+from handlers.stock import stock_router
+from handlers.to_preparation import to_preparation_router
+from handlers.tusk_engine_number import tusk_engine_number_router
 from services.sync_service import SyncService
 from setting import BOT_TOKEN, MAXPOSTER_TOKEN
 
@@ -54,8 +62,14 @@ async def on_startup():
     dp = Dispatcher(storage=MemoryStorage())
 
     # 4. Подключаем хендлеры
-    from handlers import router
-    dp.include_router(router)
+    dp.include_router(stock_router)
+    dp.include_router(main_menu_router)
+    dp.include_router(back_menu_router)
+    dp.include_router(search_to_vin_router)
+    dp.include_router(statistic_router)
+    dp.include_router(delete_message_router)
+    dp.include_router(tusk_engine_number_router)
+    dp.include_router(to_preparation_router)
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)

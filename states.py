@@ -23,3 +23,9 @@ class MenuState(StatesGroup):
     catalog = State()
     stats = State()
     refresh = State()
+
+class TuskState(StatesGroup):
+    engine_number = State()
+
+class PreparationState(StatesGroup):
+    get_preparation = State()
