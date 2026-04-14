@@ -3,7 +3,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
 from database.session import async_session
-from keyboards.inline import get_main_menu_keyboard
+from keyboards.main_menu_inline import get_main_menu_keyboard
 
 statistic_router = Router()
 

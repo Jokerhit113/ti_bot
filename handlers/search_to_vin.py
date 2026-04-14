@@ -8,8 +8,8 @@ from sqlalchemy import select
 
 from database.models import Vehicle
 from database.session import async_session
-from handlers.captions import get_caption_stock_car
-from keyboards.inline import get_back_keyboard
+from handlers.core.captions import get_caption_stock_car
+from keyboards.stock_keyboard import get_back_keyboard
 from states import SearchState
 
 search_to_vin_router = Router()

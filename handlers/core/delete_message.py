@@ -2,7 +2,7 @@ from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
-from keyboards.inline import get_main_menu_keyboard
+from keyboards.main_menu_inline import get_main_menu_keyboard
 
 delete_message_router = Router()
 

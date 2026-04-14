@@ -2,19 +2,13 @@
 import logging
 from aiogram import Router, F, types
 from aiogram.fsm.context import FSMContext
-from sqlalchemy import select, func, distinct
+from sqlalchemy import select, distinct
 from database.session import async_session
 from database.models import Vehicle
-from handlers.captions import get_caption_stock_car
-from keyboards.inline import (
-    get_main_menu_keyboard,
-    get_brands_keyboard,
-    get_models_keyboard,
-    get_vehicles_keyboard,
-    get_vehicle_details_keyboard,
-    get_back_keyboard
-)
-from states import NavigationState, SearchState
+from handlers.core.captions import get_caption_stock_car
+from keyboards.main_menu_inline import get_main_menu_keyboard, get_vehicle_details_keyboard
+from keyboards.stock_keyboard import get_brands_keyboard, get_models_keyboard, get_vehicles_keyboard, get_back_keyboard
+from states import NavigationState
 
 logger = logging.getLogger(__name__)
 stock_router = Router()

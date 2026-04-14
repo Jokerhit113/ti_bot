@@ -5,25 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b3a0baeb-f3ae-4a90-80c4-fa4efd579e8b" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/handlers/back_menu.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/delete_message.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/main_menu.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/search_to_vin.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/statistic.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/to_preparation.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/tusk_engine_number.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/keyboards/check_engine_number.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/keyboards/preparation_task.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/handlers/preparation/preparation_work.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/handlers/preparation/to_preparation.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/keyboards/preparation_work_kb.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/keyboards/reply_keyboard/preparation_task_reply.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/keyboards/stock_keyboard.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/database/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/database/database.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/captions.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/captions.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/stock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/keyboards/inline.py" beforeDir="false" afterPath="$PROJECT_DIR$/keyboards/inline.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/back_menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/stock/back_menu.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/captions.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/core/captions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/delete_message.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/core/delete_message.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/main_menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/core/main_menu.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/search_to_vin.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/search_to_vin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/statistic.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/core/statistic.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/stock/stock.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/to_preparation.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/keyboards/inline.py" beforeDir="false" afterPath="$PROJECT_DIR$/keyboards/main_menu_inline.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/keyboards/preparation_task.py" beforeDir="false" afterPath="$PROJECT_DIR$/keyboards/preparation_task.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/setting.py" beforeDir="false" afterPath="$PROJECT_DIR$/setting.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/states.py" beforeDir="false" afterPath="$PROJECT_DIR$/states.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -74,6 +73,9 @@
 }</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\a.mavrin\Desktop\Joker\ti_bot\handlers\core" />
+      <recent name="C:\Users\a.mavrin\Desktop\Joker\ti_bot\handlers\stock" />
+      <recent name="C:\Users\a.mavrin\Desktop\Joker\ti_bot\handlers\preparation" />
       <recent name="C:\Users\a.mavrin\Desktop\Joker\ti_bot\services" />
       <recent name="C:\Users\a.mavrin\Desktop\Joker\ti_bot\TEST" />
     </key>
@@ -220,9 +222,14 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/keyboards/inline.py</url>
+          <url>file://$PROJECT_DIR$/keyboards/main_menu_inline.py</url>
           <line>139</line>
           <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/handlers/preparation/to_preparation.py</url>
+          <line>45</line>
+          <option name="timeStamp" value="7" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

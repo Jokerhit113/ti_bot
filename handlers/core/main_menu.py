@@ -3,7 +3,7 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery
 
-from keyboards.inline import get_main_menu_keyboard
+from keyboards.main_menu_inline import get_main_menu_keyboard
 
 main_menu_router = Router()
 # ==================== ГЛАВНОЕ МЕНЮ ====================

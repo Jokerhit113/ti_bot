@@ -1,21 +1,7 @@
-# keyboards/inline.py
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from aiogram.utils.keyboard import InlineKeyboardBuilder
 from typing import List
 
-
-def get_main_menu_keyboard() -> InlineKeyboardMarkup:
-    """Главное меню бота"""
-    builder = InlineKeyboardBuilder()
-    builder.button(text="#️⃣ Сверка номера ДВС", callback_data="tusk_engine_number")
-    builder.button(text="📍 Текущие Задачи", callback_data="current_tasks")
-    builder.button(text="🚗 Каталог автомобилей", callback_data="stock_catalog")
-    builder.button(text="🔍 Найти по VIN", callback_data="stock_search_vin")
-    builder.button(text="📊 Статистика", callback_data="stock_stats")
-    builder.button(text="🔄 Обновить данные", callback_data="stock_refresh")
-    builder.adjust(1)
-
-    return builder.as_markup()
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 
 def get_brands_keyboard(brands: List[str], page: int = 0, page_size: int = 20) -> InlineKeyboardMarkup:
@@ -135,23 +121,6 @@ def get_vehicles_keyboard(brand: str, model: str, vehicles: List[dict], page: in
     )
 
     return builder.as_markup()
-
-
-def get_vehicle_details_keyboard(brand: str, model: str) -> InlineKeyboardMarkup:
-    """Клавиатура для просмотра деталей автомобиля"""
-    builder = InlineKeyboardBuilder()
-    builder.button(text="На подготовку", callback_data="to_preparation")
-    builder.button(text="Заметки", callback_data="check_notes")
-    builder.button(text="Главное Меню", callback_data="back_to_main_menu")
-    builder.adjust(1)
-
-    # builder.row(
-    #     InlineKeyboardButton(text="🔙 Назад", callback_data=f"vehicles_list:{brand}:{model}"),
-    #     InlineKeyboardButton(text="🏠 Главное меню", callback_data="menu_main")
-    # )
-
-    return builder.as_markup()
-
 
 def get_back_keyboard() -> InlineKeyboardMarkup:
     """Клавиатура с кнопкой назад"""

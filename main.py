@@ -9,13 +9,14 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from database.session import init_db, close_db
-from handlers.back_menu import back_menu_router
-from handlers.delete_message import delete_message_router
-from handlers.main_menu import main_menu_router
+from handlers.stock.back_menu import back_menu_router
+from handlers.core.delete_message import delete_message_router
+from handlers.core.main_menu import main_menu_router
+from handlers.preparation.preparation_work import preparation_work_router
 from handlers.search_to_vin import search_to_vin_router
-from handlers.statistic import statistic_router
-from handlers.stock import stock_router
-from handlers.to_preparation import to_preparation_router
+from handlers.core.statistic import statistic_router
+from handlers.stock.stock import stock_router
+from handlers.preparation.to_preparation import to_preparation_router
 from handlers.tusk_engine_number import tusk_engine_number_router
 from services.sync_service import SyncService
 from setting import BOT_TOKEN, MAXPOSTER_TOKEN
@@ -70,6 +71,7 @@ async def on_startup():
     dp.include_router(delete_message_router)
     dp.include_router(tusk_engine_number_router)
     dp.include_router(to_preparation_router)
+    dp.include_router(preparation_work_router)
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)

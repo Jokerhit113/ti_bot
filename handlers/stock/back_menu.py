@@ -2,7 +2,8 @@ from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
-from keyboards.inline import get_vehicles_keyboard, get_models_keyboard, get_brands_keyboard, get_main_menu_keyboard
+from keyboards.main_menu_inline import get_main_menu_keyboard
+from keyboards.stock_keyboard import get_vehicles_keyboard, get_models_keyboard, get_brands_keyboard
 from states import NavigationState
 
 back_menu_router = Router()
