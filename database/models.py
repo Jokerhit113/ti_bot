@@ -27,6 +27,7 @@ class Vehicle(Base):
     source: Mapped[str] = mapped_column(String(100), default="Не указан")
     notice: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(50), default="Не определён")
+    status_note: Mapped[str] = mapped_column(String(1000), default="Не определён")
     contract_type: Mapped[str] = mapped_column(String(100), default="Не указан")
 
     # 📅 Даты и сроки

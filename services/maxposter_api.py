@@ -19,6 +19,7 @@ class VehicleInfo:
     source: str = "Не указан"
     notice: str = ""
     status: str = "Не определён"
+    status_note: str = "Заметки не прописаны"
     contract_type: str = "Не указан"
     acquisition_date: Optional[str] = None
     days_on_stock: int = 0
@@ -171,6 +172,7 @@ class MaxPosterAPI:
         source = vehicle.get('leadSource', {}).get('name', 'Не указан')
         notice = vehicle.get('noticePlain', '') or vehicle.get('notice', '') or 'Не прописаны'
         status = self._parse_vehicle_status(vehicle)
+        status_note = self._parse_status_note(status, vehicle)
         contract_type = vehicle.get('acquisitionSource', 'Не указан')
         acquisition_date = vehicle.get('acquisitionDate', 'Не указана')
         days_on_stock = vehicle.get('daysInStock', 0)
@@ -212,6 +214,7 @@ class MaxPosterAPI:
             source=source,
             notice=notice,
             status=status,
+            status_note=status_note,
             contract_type=contract_type,
             acquisition_date=acquisition_date,
             days_on_stock=days_on_stock,
@@ -224,14 +227,34 @@ class MaxPosterAPI:
             raw_data=vehicle if return_raw else None
         )
 
+    def _parse_status_note(self, status, vehicle: Dict[str, Any]):
+        if status == "📸 Подготовка контента":
+            status_note = vehicle.get('statuses', {}).get('inContent', {}).get('creationComment', 'Нет заметок')
+        elif status == "🔧 Ремонт":
+            status_note = vehicle.get('statuses', {}).get('inRepair', {}).get('creationComment', 'Нет заметок')
+        elif status == "⚙️ Подготовка":
+            status_note = vehicle.get('statuses', {}).get('inPresalePreparation', {}).get('creationComment', 'Нет заметок')
+        elif status == "🔒 Резерв":
+            status_note = vehicle.get('statuses', {}).get('inReserve', {}).get('creationComment', 'Нет заметок')
+        elif status == "🛤 Логистика":
+            status_note = vehicle.get('statuses', {}).get('inLogistics', {}).get('creationComment', 'Нет заметок')
+        elif status == "🚨 Юридические проблемы":
+            status_note = vehicle.get('statuses', {}).get('inLegal', {}).get('creationComment', 'Нет заметок')
+        elif status == "🧾 Прочие проблемы":
+            status_note = vehicle.get('statuses', {}).get('inProblems', {}).get('creationComment', 'Нет заметок')
+        else:
+            status_note = f"Задачи не прописаны! {status}"
+
+        return status_note
+
     def _parse_vehicle_status(self, vehicle: Dict[str, Any]) -> str:
         statuses = vehicle.get('statuses') or {}
 
         in_content = statuses.get('inContent')
         if in_content is True:
-            return "Подготовка контента"
+            return "📸 Подготовка контента"
         if isinstance(in_content, dict) and in_content.get('isActive'):
-            return "Подготовка контента"
+            return "📸 Подготовка контента"
 
         in_repair = statuses.get('inRepair')
         if in_repair is True:
@@ -253,21 +276,21 @@ class MaxPosterAPI:
 
         in_logistics = statuses.get('inLogistics')
         if in_logistics is True:
-            return "Логистика"
+            return "🛤 Логистика"
         if isinstance(in_logistics, dict) and in_logistics.get('isActive'):
-            return "Логистика"
+            return "🛤 Логистика"
 
         in_legal = statuses.get('inLegal')
         if in_legal is True:
-            return "Юридические проблемы"
+            return "🚨 Юридические проблемы"
         if isinstance(in_legal, dict) and in_legal.get('isActive'):
-            return "Юридические проблемы"
+            return "🚨 Юридические проблемы"
 
         in_problems = statuses.get('inProblems')
         if in_problems is True:
-            return "Прочие проблемы"
+            return "🧾 Прочие проблемы"
         if isinstance(in_problems, dict) and in_problems.get('isActive'):
-            return "Прочие проблемы"
+            return "🧾 Прочие проблемы"
 
         if vehicle.get('isInSale') is True:
             return "✅ Авто в продаже"
@@ -275,7 +298,7 @@ class MaxPosterAPI:
         active_statuses = [k for k, v in statuses.items() if v]
 
         if active_statuses:
-            return f"❓ Другое ({', '.join(active_statuses)})"
+            return f"⚠️ Авто не в продаже"
 
         return "❓ Статус не определён"
 

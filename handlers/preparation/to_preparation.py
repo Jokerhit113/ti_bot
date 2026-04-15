@@ -3,19 +3,13 @@ from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
 
-from keyboards.preparation_task import get_keyboard_preparation_task, start_preparation_task, end_start_preparation_task
+from keyboards.preparation_task import get_keyboard_preparation_task, end_start_preparation_task, menu_preparation_task
 from keyboards.preparation_work_kb import get_services_categories_keyboard
 from keyboards.reply_keyboard.preparation_task_reply import get_services_reply_keyboard
-from setting import ADMIN_ID
+from setting import TEST_CHANEL, get_datetime
 from states import PreparationState
 
 to_preparation_router = Router()
-from datetime import datetime
-
-async def get_datetime():
-    now = datetime.now()
-    formatted_date = now.strftime("%d.%m.%Y %H:%M")
-    return formatted_date
 
 
 @to_preparation_router.callback_query(F.data == "to_preparation")
@@ -67,14 +61,17 @@ async def that_right_preparation_text(callback: CallbackQuery, state: FSMContext
     text = f"{lines[4]}\n{lines[0]}\n{lines[1]}\n{lines[5]}"
     text_preparation = callback.message.text.strip()
     await callback.message.delete_reply_markup()
-    await bot.send_photo(chat_id=-1002004087450,
+    await bot.send_photo(chat_id=TEST_CHANEL,
                          photo=photo,
                          caption=f"{text} \n\n"
                                  f"{text_preparation}",
-                         reply_markup=await start_preparation_task())
+                         reply_markup=await menu_preparation_task())
     await callback.message.answer(text="<b>Задача по подготовке автомобиля отправлена подготовщикам!</b>",
                                   reply_markup=ReplyKeyboardRemove(),
                           parse_mode=ParseMode.HTML)
+
+
+
 
 @to_preparation_router.callback_query(F.data == "start_preparation")
 async def start_preparation(callback: CallbackQuery):

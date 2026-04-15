@@ -5,7 +5,7 @@ from aiogram.types import CallbackQuery, Message
 
 from keyboards.check_engine_number import get_keyboard_start_tusk_engine_number, get_keyboard_end_tusk_engine_number, \
     get_keyboard_change_response
-from setting import ENGINE_NUMBER
+from setting import ENGINE_NUMBER, TEST_CHANEL
 from states import TuskState
 
 tusk_engine_number_router = Router()
@@ -23,7 +23,7 @@ async def get_photo_engine_number_pts(message: Message, state: FSMContext):
         await message.answer("<b>Отправь ФОТОГРАФИЮ ПТС с номером ДВС!</b>",
                              parse_mode=ParseMode.HTML)
     else:
-        await message.copy_to(chat_id=ENGINE_NUMBER,
+        await message.copy_to(chat_id=TEST_CHANEL,
                               reply_markup=await get_keyboard_start_tusk_engine_number(),
                               caption=f"Задача по сверке отправил {message.from_user.first_name} @{message.from_user.username}")
         await message.answer("<b>Задача по сверке Отправлена Подготовщикам!</b>",

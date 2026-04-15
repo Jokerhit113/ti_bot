@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 BOT_TOKEN = "5837320526:AAE2A0zNs08qzP4nkwUymAYM4ycUWBu2RBs"
 MAXPOSTER_TOKEN = 'YXV0b3Zla19sYWRhQG1heHBvc3Rlci5ydTpzZERGNzYxIUdramhmMQ'
@@ -28,3 +29,11 @@ ENGINE_NUMBER = -1001744801590 # Сверка номера ДВС
 CURRENT_TUSK = -1002035715739 # Текущие задачи
 DEJAVU = -1001869514246 # Дежавю
 ADMIN_ID = 1265203464 # Joker
+
+TEST_CHANEL = -1002004087450
+
+
+async def get_datetime():
+    now = datetime.now()
+    formatted_date = now.strftime("%d.%m.%Y %H:%M")
+    return formatted_date

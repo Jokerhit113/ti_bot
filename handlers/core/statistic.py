@@ -1,4 +1,5 @@
 from aiogram import Router, F
+from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 
@@ -18,18 +19,39 @@ async def handle_stock_stats(callback: CallbackQuery, state: FSMContext):
         from database.repositories.vehicle_repo import VehicleRepository
         repo = VehicleRepository(session)
         stats = await repo.get_sync_stats()
+    total = stats['total_vehicles']
+    sale = stats['in_sale']
+    not_sale = total - sale
+    incontent = stats['inContent']
+    inrepair = stats['inRepair']
+    inpresalepreparation = stats['inPresalePreparation']
+    inreserve = stats['inReserve']
+    inlogistics = stats['inLogistics']
+    inlegal = stats['inLegal']
+    inproblems = stats['inProblems']
+    cars_await = not_sale - incontent - inrepair - inpresalepreparation - inreserve - inlogistics - inlegal - inproblems
 
     text = (
         "📊 <b>Статистика склада</b>\n\n"
-        f"🚗 <b>Всего автомобилей:</b> {stats['total_vehicles']}\n"
-        f"✅ <b>В продаже:</b> {stats['in_sale']}\n"
+        f"🚗 <b>Всего автомобилей:</b> {total}\n"
+        f"✅ <b>В продаже:</b> {sale}\n"
+        f"❌ <b>Не в продаже</b> {not_sale}\n"
+        f"📸 <b>Подготовка контента:</b> {incontent}\n"
+        f"🔧 <b>Ремонт:</b> {inrepair}\n"
+        f"⚙️ <b>Подготовка:</b> {inpresalepreparation}\n"
+        f"🔒 <b>Резерв:</b> {inreserve}\n"
+        f"🛤 <b>Логистика:</b> {inlogistics}\n"
+        f"🚨 <b>Юридические проблемы:</b> {inlegal}\n"
+        f"🧾 <b>Прочие проблемы:</b> {inproblems}\n\n"
+        f"❗️ <b>На складе без поставленных задач:</b> {cars_await}\n\n"
+        
+        
+        
         f"🔄 <b>Последняя синхронизация:</b> {stats['last_sync'].strftime('%d.%m.%Y %H:%M') if stats['last_sync'] else 'Никогда'}\n"
     )
 
-    await callback.message.edit_text(
-        text,
-        reply_markup=get_main_menu_keyboard(),
-        parse_mode="HTML"
+    await callback.message.answer(text=text,
+        parse_mode=ParseMode.HTML
     )
 
 

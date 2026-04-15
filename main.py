@@ -9,6 +9,8 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from database.session import init_db, close_db
+from handlers.preparation.await_preparation import await_preparation_router
+from handlers.preparation.carwash import carwash_router
 from handlers.stock.back_menu import back_menu_router
 from handlers.core.delete_message import delete_message_router
 from handlers.core.main_menu import main_menu_router
@@ -72,6 +74,8 @@ async def on_startup():
     dp.include_router(tusk_engine_number_router)
     dp.include_router(to_preparation_router)
     dp.include_router(preparation_work_router)
+    dp.include_router(await_preparation_router)
+    dp.include_router(carwash_router)
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)

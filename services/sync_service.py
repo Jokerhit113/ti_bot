@@ -26,15 +26,19 @@ class SyncService:
         self.last_sync: Optional[datetime] = None
         self.sync_count = 0
 
-    # services/sync_service.py (фрагмент метода sync_once)
     async def sync_once(self) -> dict:
-        """Выполнить одну синхронизацию"""
+        """
+        Выполнить одну синхронизацию с удалением отсутствующих авто
+
+        :return: статистика синхронизации
+        """
         logger.info("🔄 Начало синхронизации с MaxPoster API")
         start_time = datetime.now()
 
         stats = {
             'added': 0,
             'updated': 0,
+            'deleted': 0,
             'total': 0,
             'errors': 0,
             'duration': 0
@@ -49,25 +53,20 @@ class SyncService:
 
             logger.info(f"📦 Получено {len(vehicles)} автомобилей из API")
 
-            # ✅ Сохраняем в БД с правильным управлением сессией
+            # Сохраняем в БД с полной синхронизацией
             async with async_session() as session:
                 repo = VehicleRepository(session)
 
-                for vehicle in vehicles:
-                    try:
-                        db_vehicle = await repo.upsert_vehicle(vehicle)
-                        if db_vehicle.created_at == db_vehicle.updated_at:
-                            stats['added'] += 1
-                        else:
-                            stats['updated'] += 1
-                    except Exception as e:
-                        logger.error(f"❌ Ошибка сохранения авто {vehicle.vin}: {e}")
-                        stats['errors'] += 1
+                # 🔥 Используем новую функцию sync_vehicles
+                sync_stats = await repo.sync_vehicles(vehicles)
+
+                stats['added'] = sync_stats['added']
+                stats['updated'] = sync_stats['updated']
+                stats['deleted'] = sync_stats['deleted']
+                stats['total'] = sync_stats['total']
 
                 await session.commit()
-                await session.close()  # ✅ Явно закрываем
 
-            stats['total'] = len(vehicles)
             self.last_sync = datetime.now(timezone.utc)
             self.sync_count += 1
 
@@ -78,6 +77,7 @@ class SyncService:
                 f"✅ Синхронизация завершена за {duration:.2f}s | "
                 f"Добавлено: {stats['added']} | "
                 f"Обновлено: {stats['updated']} | "
+                f"Удалено: {stats['deleted']} | "
                 f"Ошибок: {stats['errors']}"
             )
 
@@ -89,6 +89,7 @@ class SyncService:
             await self.api.close()
 
         return stats
+
     async def _sync_loop(self):
         """Цикл автоматической синхронизации"""
         logger.info(f"🚀 Запуск цикла синхронизации (интервал: {self.SYNC_INTERVAL}s)")

@@ -202,18 +202,18 @@ async def handle_vehicle_details(callback: types.CallbackQuery, state: FSMContex
                     caption=description,
                     parse_mode="HTML"
                 ),
-                reply_markup=get_vehicle_details_keyboard(vehicle.brand, vehicle.model)
+                reply_markup=await get_vehicle_details_keyboard()
             )
         except Exception as e:
             logger.warning(f"Не удалось отправить фото: {e}")
             await callback.message.edit_text(
                 description,
-                reply_markup=get_vehicle_details_keyboard(vehicle.brand, vehicle.model),
+                reply_markup=await get_vehicle_details_keyboard(),
                 parse_mode="HTML"
             )
     else:
         await callback.message.edit_text(
             description,
-            reply_markup=get_vehicle_details_keyboard(vehicle.brand, vehicle.model),
+            reply_markup=await get_vehicle_details_keyboard(),
             parse_mode="HTML"
         )
