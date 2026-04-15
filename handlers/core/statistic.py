@@ -2,9 +2,10 @@ from aiogram import Router, F
 from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
-
+from database.repositories.vehicle_repo import VehicleRepository
 from database.session import async_session
 from keyboards.main_menu_inline import get_main_menu_keyboard
+from keyboards.statistic_kb import get_statistic_kb
 
 statistic_router = Router()
 
@@ -16,7 +17,6 @@ async def handle_stock_stats(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
 
     async with async_session() as session:
-        from database.repositories.vehicle_repo import VehicleRepository
         repo = VehicleRepository(session)
         stats = await repo.get_sync_stats()
     total = stats['total_vehicles']
@@ -51,7 +51,9 @@ async def handle_stock_stats(callback: CallbackQuery, state: FSMContext):
     )
 
     await callback.message.answer(text=text,
-        parse_mode=ParseMode.HTML
+        parse_mode=ParseMode.HTML,
+                                  reply_markup=await get_statistic_kb(incontent, inrepair, inpresalepreparation,
+                                                                      inreserve, inlogistics, inlegal, inproblems)
     )
 
 

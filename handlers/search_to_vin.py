@@ -9,6 +9,7 @@ from sqlalchemy import select
 from database.models import Vehicle
 from database.session import async_session
 from handlers.core.captions import get_caption_stock_car
+from keyboards.main_menu_inline import get_vehicle_details_keyboard
 from keyboards.stock_keyboard import get_back_keyboard
 from states import SearchState
 
@@ -100,7 +101,6 @@ async def show_vin_search_results(message: Message, vehicles: list, vin_last4: s
         )
 
     builder.row(
-        InlineKeyboardButton(text="🔙 Назад", callback_data="menu_back"),
         InlineKeyboardButton(text="🏠 Главное меню", callback_data="menu_main")
     )
 
@@ -118,7 +118,6 @@ async def show_vehicle_details_msg(message: Message, vehicle: Vehicle, state: FS
 
     builder = InlineKeyboardBuilder()
     builder.row(
-        InlineKeyboardButton(text="🔙 Назад", callback_data="menu_back"),
         InlineKeyboardButton(text="🏠 Главное меню", callback_data="menu_main")
     )
 
@@ -127,7 +126,7 @@ async def show_vehicle_details_msg(message: Message, vehicle: Vehicle, state: FS
             await message.answer_photo(
                 photo=vehicle.first_photo,
                 caption=description,
-                reply_markup=builder.as_markup(),
+                reply_markup=await get_vehicle_details_keyboard(),
                 parse_mode="HTML"
             )
         except Exception as e:

@@ -1,14 +1,7 @@
-  if status == "📸 Подготовка контента":
-            status_note = vehicle.get('statuses', {}).get('inContent', {}).get('creationComment', 'Нет заметок')
-        elif status == "🔧 Ремонт":
-            status_note = vehicle.get('statuses', {}).get('inRepair', {}).get('creationComment', 'Нет заметок')
-        elif status == "⚙️ Подготовка":
-            status_note = vehicle.get('statuses', {}).get('inPresalePreparation', {}).get('creationComment', 'Нет заметок')
-        elif status == "🔒 Резерв":
-            status_note = vehicle.get('statuses', {}).get('inReserve', {}).get('creationComment', 'Нет заметок')
-        elif status == "🛤 Логистика":
-            status_note = vehicle.get('statuses', {}).get('inLogistics', {}).get('creationComment', 'Нет заметок')
-        elif status == "🚨 Юридические проблемы":
-            status_note = vehicle.get('statuses', {}).get('inLegal', {}).get('creationComment', 'Нет заметок')
-        elif status == "🧾 Прочие проблемы":
-            status_note = vehicle.get('statuses', {}).get('inProblems', {}).get('creationComment', 'Нет заметок')
+📸 Подготовка контента
+🔧 Ремонт
+⚙️ Подготовка
+🔒 Резерв
+🛤 Логистика
+🚨 Юридические проблемы
+🧾 Прочие проблемы
