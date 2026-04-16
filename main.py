@@ -10,8 +10,12 @@ from aiogram.enums import ParseMode
 
 from database.session import init_db, close_db
 from handlers.check_notes import check_notes_router
+from handlers.get_all_photo import get_all_photo_router
+from handlers.get_autoteka import get_autoteka_router
 from handlers.preparation.await_preparation import await_preparation_router
 from handlers.preparation.carwash import carwash_router
+from handlers.preparation.china import china_router
+from handlers.preparation.photozone import photozone_router
 from handlers.statistics_check import statistics_check_router
 from handlers.stock.back_menu import back_menu_router
 from handlers.core.delete_message import delete_message_router
@@ -80,6 +84,10 @@ async def on_startup():
     dp.include_router(carwash_router)
     dp.include_router(check_notes_router)
     dp.include_router(statistics_check_router)
+    dp.include_router(get_autoteka_router)
+    dp.include_router(get_all_photo_router)
+    dp.include_router(china_router)
+    dp.include_router(photozone_router)
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)

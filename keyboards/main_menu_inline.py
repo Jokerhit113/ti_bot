@@ -26,6 +26,8 @@ async def get_vehicle_details_keyboard():
     builder.button(text="🧼 На Мойку", callback_data="go_to_carwash")
     builder.button(text="📄 Заметки", callback_data="check_notes")
     builder.button(text="⚙️ Заметки по ремонту", callback_data="check_notes_repair")
+    builder.button(text="📕 Автотека", callback_data="get_autoteka")
+    builder.button(text="🖼 Все Фото", callback_data="get_all_photo")
     builder.button(text="🏠 Главное Меню", callback_data="back_to_main_menu")
     builder.adjust(1)
 

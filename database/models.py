@@ -45,6 +45,8 @@ class Vehicle(Base):
 
     # 🔧 Системные поля
     vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # ID из API
+    autoteka: Mapped[str] = mapped_column(Text, default="")
+
 
     # 🕐 Временные метки
     created_at: Mapped[DateTime] = mapped_column(

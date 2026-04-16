@@ -48,6 +48,7 @@ class VehicleRepository:
             existing.days_on_stock = vehicle_data.days_on_stock
             existing.price = vehicle_data.price
             existing.is_in_sale = vehicle_data.is_in_sale
+            existing.autoteka = vehicle_data.autoteka
             existing.tags = tags_json
             existing.photos = photos_json
             existing.first_photo = vehicle_data.first_photo
@@ -73,6 +74,7 @@ class VehicleRepository:
                 days_on_stock=vehicle_data.days_on_stock,
                 price=vehicle_data.price,
                 is_in_sale=vehicle_data.is_in_sale,
+                autoteka=autoteka,
                 tags=tags_json,
                 photos=photos_json,
                 first_photo=vehicle_data.first_photo,

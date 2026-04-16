@@ -3,6 +3,7 @@ from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
 
+from handlers.core.delete_message import back_to_main_menu
 from keyboards.preparation_task import get_keyboard_preparation_task, end_start_preparation_task, menu_preparation_task
 from keyboards.preparation_work_kb import get_services_categories_keyboard
 from keyboards.reply_keyboard.preparation_task_reply import get_services_reply_keyboard
@@ -69,6 +70,9 @@ async def that_right_preparation_text(callback: CallbackQuery, state: FSMContext
     await callback.message.answer(text="<b>Задача по подготовке автомобиля отправлена подготовщикам!</b>",
                                   reply_markup=ReplyKeyboardRemove(),
                           parse_mode=ParseMode.HTML)
+    await callback.message.answer(text="<b>Для возврата в меню нажми кнопку</b>",
+                                  reply_markup=await back_to_main_menu(),
+                                  parse_mode=ParseMode.HTML)
 
 
 

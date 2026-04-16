@@ -15,9 +15,9 @@ class VehicleInfo:
     modification: str = "Не указано"
     year: int = 0
     mileage: int = 0
-    vin: str = "Не указан"
+    vin: str = "Не указано"
     source: str = "Не указан"
-    notice: str = ""
+    notice: str = "Заметки не прописаны"
     status: str = "Не определён"
     status_note: str = "Заметки не прописаны"
     contract_type: str = "Не указан"
@@ -25,6 +25,7 @@ class VehicleInfo:
     days_on_stock: int = 0
     price: Optional[int] = None
     is_in_sale: bool = False
+    autoteka: str = "Ещё не скачена"
     photos: List[str] = field(default_factory=list)
     first_photo: Optional[str] = None
     tags: List[str] = field(default_factory=list)
@@ -168,7 +169,9 @@ class MaxPosterAPI:
         modification = vehicle.get('modification', {}).get('name', 'Не указано')
         year = vehicle.get('year', 0)
         mileage = vehicle.get('mileage', 0)
-        vin = vehicle.get('vin', 'Не указан')
+        vin = vehicle.get('vin', 'Не указано')
+        if vin is None:
+            vin = vehicle.get('bodyNumber', 'Не указано')
         source = vehicle.get('leadSource', {}).get('name', 'Не указан')
         notice = vehicle.get('noticePlain', '') or vehicle.get('notice', '') or 'Не прописаны'
         status = self._parse_vehicle_status(vehicle)
@@ -178,6 +181,7 @@ class MaxPosterAPI:
         days_on_stock = vehicle.get('daysInStock', 0)
         price = vehicle.get('price')
         is_in_sale = vehicle.get('isInSale', False)
+        autoteka = (vehicle.get('autotekaReportLinks') or {}).get('web', "Ещё не скачена") or 'Ещё не скачена'
 
         # Обработка тегов
         tags_raw = vehicle.get('tags', []) or []
@@ -220,6 +224,7 @@ class MaxPosterAPI:
             days_on_stock=days_on_stock,
             price=price,
             is_in_sale=is_in_sale,
+            autoteka=autoteka,
             tags=tags,
             photos=photos,
             first_photo=first_photo,

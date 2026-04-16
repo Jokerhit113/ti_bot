@@ -24,6 +24,7 @@ async def menu_preparation_task():
     builder.button(text="🧼 На Мойку", callback_data="go_to_carwash")
     builder.button(text="🇨🇳 В Китай", callback_data="go_to_china")
     builder.button(text="📸 Рамки Фотозона", callback_data="go_to_photozone")
+    builder.button(text="❌ Удалить запись", callback_data="delete_message")
     builder.adjust(1)
     return builder.as_markup()
 
