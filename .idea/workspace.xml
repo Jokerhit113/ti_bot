@@ -5,23 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b3a0baeb-f3ae-4a90-80c4-fa4efd579e8b" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/handlers/get_all_photo.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/get_autoteka.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/preparation/china.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/handlers/preparation/photozone.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/keyboards/china_kb.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/keyboards/photozone_kb.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/database/repositories/admin_repo.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/handlers/admin.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/keyboards/admin_inline.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/TEST/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/TEST/test.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/database/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/database/database.db" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/database/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/database/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/database/repositories/vehicle_repo.py" beforeDir="false" afterPath="$PROJECT_DIR$/database/repositories/vehicle_repo.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/check_notes.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/check_notes.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/handlers/preparation/to_preparation.py" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/preparation/to_preparation.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/keyboards/main_menu_inline.py" beforeDir="false" afterPath="$PROJECT_DIR$/keyboards/main_menu_inline.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/keyboards/preparation_task.py" beforeDir="false" afterPath="$PROJECT_DIR$/keyboards/preparation_task.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/services/maxposter_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/services/maxposter_api.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/setting.py" beforeDir="false" afterPath="$PROJECT_DIR$/setting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/states.py" beforeDir="false" afterPath="$PROJECT_DIR$/states.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user_menu/command.py" beforeDir="false" afterPath="$PROJECT_DIR$/user_menu/command.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

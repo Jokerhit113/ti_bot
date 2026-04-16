@@ -29,3 +29,15 @@ class TuskState(StatesGroup):
 
 class PreparationState(StatesGroup):
     get_preparation = State()
+
+
+class AdminState(StatesGroup):
+    """Состояния панели администратора"""
+    # Добавление пользователя через контакт
+    waiting_contact = State()  # Ожидание контакта
+    waiting_position = State()  # Ожидание должности
+
+    # Редактирование
+    edit_field = State()
+    edit_user_id = State()
+    edit_field_name = State()

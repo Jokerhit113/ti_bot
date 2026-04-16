@@ -8,7 +8,8 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
-from database.session import init_db, close_db
+from database.session import init_db, close_db, async_session
+from handlers.admin import admin_router
 from handlers.check_notes import check_notes_router
 from handlers.get_all_photo import get_all_photo_router
 from handlers.get_autoteka import get_autoteka_router
@@ -27,7 +28,7 @@ from handlers.stock.stock import stock_router
 from handlers.preparation.to_preparation import to_preparation_router
 from handlers.tusk_engine_number import tusk_engine_number_router
 from services.sync_service import SyncService
-from setting import BOT_TOKEN, MAXPOSTER_TOKEN
+from setting import BOT_TOKEN, MAXPOSTER_TOKEN, MAIN_ADMIN_ID
 
 # ✅ Настройка логирования
 logging.basicConfig(
@@ -50,8 +51,27 @@ async def on_startup():
     logger.info("🚀 Запуск приложения...")
 
     # 1. Инициализация БД
+    # 1. Инициализация БД
     await init_db()
     logger.info("🗄️ База данных подключена")
+
+    # 2. Создаём главного админа если нет
+    async with async_session() as session:
+        from database.repositories.admin_repo import AdminRepository
+        repo = AdminRepository(session)
+
+        main_admin = await repo.get_user_by_id(MAIN_ADMIN_ID)
+        if not main_admin:
+            await repo.create_user(
+                user_id=MAIN_ADMIN_ID,
+                username="jokerhit113",  # Твой @username
+                first_name="Кирилл",
+                last_name="Исламгулов",
+                position="Главный администратор",
+                is_main_admin=True
+            )
+            await session.commit()
+            logger.info(f"👑 Создан главный админ: ID {MAIN_ADMIN_ID}")
 
     # 2. Создание бота
     bot = Bot(
@@ -71,6 +91,7 @@ async def on_startup():
     dp = Dispatcher(storage=MemoryStorage())
 
     # 4. Подключаем хендлеры
+    dp.include_router(admin_router)
     dp.include_router(stock_router)
     dp.include_router(main_menu_router)
     dp.include_router(back_menu_router)
@@ -125,7 +146,19 @@ async def main():
         await on_shutdown()
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
+#     if sys.platform != "win32":
+#         loop = asyncio.get_event_loop()
+#         for sig in (signal.SIGTERM, signal.SIGINT):
+#             loop.add_signal_handler(
+#                 sig,
+#                 lambda: asyncio.create_task(on_shutdown())
+#             )
+#
+#     asyncio.run(main())
+
+if __name__ == "__main__":  # ✅ __name__ вместо name
+    # 🪟 На Windows signal handlers не работают — используем try/except
     if sys.platform != "win32":
         loop = asyncio.get_event_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):
@@ -134,4 +167,15 @@ if __name__ == "__main__":
                 lambda: asyncio.create_task(on_shutdown())
             )
 
-    asyncio.run(main())
+    # Запуск с обработкой ошибок
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        # ✅ Подавляем ошибку при выходе
+        logger.info("👋 Бот остановлен")
+    except Exception as e:
+        logger.error(f"❌ Ошибка запуска: {e}")
+    finally:
+        # Гарантированная очистка ресурсов
+        if bot:
+            asyncio.run(bot.session.close())

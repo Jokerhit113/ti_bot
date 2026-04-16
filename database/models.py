@@ -1,5 +1,5 @@
 # database/models.py
-from sqlalchemy import Integer, String, DateTime, Boolean, ForeignKey, Text, UniqueConstraint
+from sqlalchemy import Integer, String, DateTime, Boolean, ForeignKey, Text, UniqueConstraint, BigInteger
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 from typing import Optional
@@ -37,6 +37,7 @@ class Vehicle(Base):
     # 💰 Продажа
     price: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     is_in_sale: Mapped[bool] = mapped_column(Boolean, default=False)
+    autoteka: Mapped[str] = mapped_column(Text, default="Ещё не скачена")
 
     # 🏷️ Мета-данные
     tags: Mapped[str] = mapped_column(Text, default="")  # Храним как JSON-строку
@@ -45,7 +46,7 @@ class Vehicle(Base):
 
     # 🔧 Системные поля
     vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # ID из API
-    autoteka: Mapped[str] = mapped_column(Text, default="")
+
 
 
     # 🕐 Временные метки
@@ -69,3 +70,33 @@ class Vehicle(Base):
 
     def __repr__(self):
         return f"<Vehicle {self.brand} {self.model} ({self.vin})>"
+
+
+# database/models.py (добавь в конец файла)
+
+class AdminUser(Base):
+    """Модель пользователя с правами доступа к боту"""
+    __tablename__ = "admin_users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    # 🔑 Telegram данные
+    user_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True)  # Telegram ID
+    username: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # @username
+    first_name: Mapped[str] = mapped_column(String(100), default="")  # Имя
+    last_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # Фамилия
+
+    # 👔 Должность
+    position: Mapped[str] = mapped_column(String(100), default="Сотрудник")
+
+    # 🔐 Права доступа
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)  # Активен ли доступ
+    is_main_admin: Mapped[bool] = mapped_column(Boolean, default=False)  # Главный админ
+
+    # 🕐 Временные метки
+    created_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now(),
+                                                 onupdate=func.now())
+
+    def __repr__(self):
+        return f"<AdminUser {self.username} ({self.position})>"

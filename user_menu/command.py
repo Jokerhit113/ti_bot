@@ -4,12 +4,15 @@ from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
 
+from handlers.admin import check_user_access
+
 command_router = Router()
 
 @command_router.message(Command("start"))
 async def start_command(message: Message):
-    await message.answer(f"Привет {message.from_user.first_name}")
+    # Проверка доступа
+    if not await check_user_access(message.from_user.id):
+        await message.answer("❌ У вас нет доступа к боту")
+        return
 
-@command_router.message(Command("sync"))
-async def sync_command(message: Message):
-    await message.answer(f"<UNK> {message.from_user.first_name}")
+    await message.answer(f"Привет {message.from_user.first_name}")

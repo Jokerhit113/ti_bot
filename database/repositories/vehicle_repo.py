@@ -74,7 +74,7 @@ class VehicleRepository:
                 days_on_stock=vehicle_data.days_on_stock,
                 price=vehicle_data.price,
                 is_in_sale=vehicle_data.is_in_sale,
-                autoteka=autoteka,
+                autoteka=vehicle_data.autoteka,
                 tags=tags_json,
                 photos=photos_json,
                 first_photo=vehicle_data.first_photo,

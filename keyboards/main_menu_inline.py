@@ -32,3 +32,9 @@ async def get_vehicle_details_keyboard():
     builder.adjust(1)
 
     return builder.as_markup()
+
+async def back_to_main_menu_kb():
+    """Клавиатура для просмотра деталей автомобиля"""
+    builder = InlineKeyboardBuilder()
+    builder.button(text="🏠 Главное Меню", callback_data="back_to_main_menu")
+    return builder.as_markup()
