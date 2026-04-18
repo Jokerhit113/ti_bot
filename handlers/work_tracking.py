@@ -8,15 +8,17 @@ from aiogram.types import InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from database.session import async_session
 from database.repositories.work_repo import WorkRepository
+from handlers.report_generator import generate_full_report_excel
 from keyboards.preparation_work_kb import get_services_categories_keyboard, get_service_category_keyboard
 from keyboards.work_inline import (
     get_month_select_keyboard,
-    get_preparer_detail_keyboard,
     get_preparers_list_keyboard,
     get_preparer_vin_detail_keyboard
 )
+
 from setting import TEST_CHANEL, get_datetime
 from keyboards.preparation_task import menu_preparation_task
+from aiogram.types import BufferedInputFile
 
 logger = logging.getLogger(__name__)
 work_tracking_router = Router()
@@ -192,7 +194,11 @@ async def handle_service_select(callback: types.CallbackQuery, state: FSMContext
 async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMContext):
     """Завершение фотозоны — запись работы фотографа"""
     data = await state.get_data()
-    vin = data.get("current_vin")
+    text_caption = callback.message.caption
+    for line in text_caption.split('\n'):
+        if '🔢 VIN:' in line:
+            vin = line.split('🔢 VIN:')[1].strip()
+            break
     vehicle_id = data.get("current_vehicle_id")
 
     if not vin:
@@ -238,14 +244,6 @@ async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMConte
 @work_tracking_router.callback_query(F.data.in_(["respond", "does_not_match", "unreadable"]))
 async def handle_engine_check(callback: types.CallbackQuery, state: FSMContext):
     """Сверка номера двигателя"""
-    data = await state.get_data()
-    vin = data.get("current_vin")
-    vehicle_id = data.get("current_vehicle_id")
-
-    if not vin:
-        await callback.answer("⚠️ VIN не определён", show_alert=True)
-        return
-
     result_map = {
         "respond": "match",
         "does_not_match": "not_match",
@@ -261,8 +259,6 @@ async def handle_engine_check(callback: types.CallbackQuery, state: FSMContext):
         try:
             repo = WorkRepository(session)
             await repo.add_engine_check(
-                vin=vin,
-                vehicle_id=vehicle_id,
                 checker_id=checker_id,
                 checker_name=checker_name,
                 result=result
@@ -585,3 +581,91 @@ async def handle_preparer_vin_detail(callback: types.CallbackQuery, state: FSMCo
         parse_mode="HTML"
     )
     await callback.answer()
+
+# handlers/work_tracking.py
+
+@work_tracking_router.callback_query(F.data == "report_current")
+async def handle_report_current(callback: types.CallbackQuery, state: FSMContext):
+    """Возврат к текущему месяцу"""
+    now = datetime.now()
+    await state.update_data(report_year=now.year, report_month=now.month)
+    await callback.answer(f"📅 Отчёт за: {now.month}.{now.year}г.", show_alert=True)
+
+
+@work_tracking_router.callback_query(F.data.startswith("report_month:"))
+async def handle_report_month_change(callback: types.CallbackQuery, state: FSMContext):
+    """Переключение месяца в отчётах"""
+    parts = callback.data.split(":")
+    year = int(parts[1])
+    month = int(parts[2])
+
+    # Валидация месяца
+    if month < 1:
+        month = 12
+        year -= 1
+    elif month > 12:
+        month = 1
+        year += 1
+
+    # Сохраняем выбранный период в состояние
+    await state.update_data(report_year=year, report_month=month)
+
+    # Обновляем клавиатуру с новым месяцем
+    await callback.message.edit_text(
+        f"📊 <b>Отчёты по работам</b>\n\n"
+        f"Выберите отчёт за {month:02d}.{year}:",
+        reply_markup=get_month_select_keyboard(year, month),
+        parse_mode="HTML"
+    )
+    await callback.answer()
+
+
+# handlers/work_tracking.py
+
+@work_tracking_router.callback_query(F.data.startswith("get_full_report:"))
+async def handle_get_full_report(callback: types.CallbackQuery, state: FSMContext):
+    """
+    Генерация и отправка Excel отчёта
+    Формат: get_full_report:{year}:{month}
+    """
+    parts = callback.data.split(":")
+    year = int(parts[1])
+    month = int(parts[2])
+
+    await callback.answer("📊 Формирую отчёт...", show_alert=True)
+
+    try:
+        async with async_session() as session:
+            try:
+
+                excel_file = await generate_full_report_excel(session, year, month)
+                month_name = datetime(year, month, 1).strftime("%B_%Y")
+                filename = f"report_{month_name}.xlsx"
+
+                # 🔧 Читаем данные из BytesIO и создаём BufferedInputFile
+                file_bytes = excel_file.getvalue()  # 🔧 getvalue() вместо read()
+
+                await callback.message.answer_document(
+                    document=BufferedInputFile(file_bytes, filename=filename),  # 🔧 BufferedInputFile!
+                    caption=(
+                        f"📊 <b>Отчёт за {month:02d}.{year}</b>\n\n"
+                        f"Файл содержит:\n"
+                        f"🔧 Подготовщики (работы и суммы)\n"
+                        f"📸 Фотографы (фотосессии)\n"
+                        f"🔢 Сверка ДВС\n"
+                        f"📊 Сводная статистика"
+                    ),
+                    parse_mode="HTML"
+                )
+            finally:
+                await session.close()
+
+    except Exception as e:
+        logger.error(f"Ошибка генерации отчёта: {e}")
+        # 🔧 Экранируем сообщение об ошибке
+        error_msg = str(e).replace("<", "&lt;").replace(">", "&gt;")
+        await callback.message.answer(
+            f"❌ <b>Ошибка генерации отчёта</b>\n\n"
+            f"{type(e).__name__}: {error_msg}",
+            parse_mode="HTML"
+        )

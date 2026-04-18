@@ -56,7 +56,13 @@ def get_month_select_keyboard(year: int, month: int) -> InlineKeyboardMarkup:
         InlineKeyboardButton(text="👥 Подготовщики", callback_data="report_preparers"),
         InlineKeyboardButton(text="📸 Фотографы", callback_data="report_photographers")
     )
-
+    # 🔧 Добавляем кнопку скачивания отчёта с year/month
+    builder.row(
+        InlineKeyboardButton(
+            text="📩 Скачать отчёт",
+            callback_data=f"get_full_report:{year}:{month}"
+        )
+    )
     builder.row(InlineKeyboardButton(text="🔙 Назад", callback_data="admin:menu"))
 
     return builder.as_markup()
