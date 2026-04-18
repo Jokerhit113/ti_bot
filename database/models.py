@@ -100,3 +100,79 @@ class AdminUser(Base):
 
     def __repr__(self):
         return f"<AdminUser {self.username} ({self.position})>"
+
+
+# database/models.py (добавь в конец файла, после AdminUser)
+
+class WorkCost(Base):
+    """Таблица стоимости работ (редактируемая админом)"""
+    __tablename__ = "work_costs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    service_code: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+    service_name: Mapped[str] = mapped_column(String(100))
+    price: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now(),
+                                                 onupdate=func.now())
+
+
+class MonthlyWork(Base):
+    """Ежемесячная таблица выполненных работ подготовщиков"""
+    __tablename__ = "monthly_works"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    year: Mapped[int] = mapped_column(Integer)
+    month: Mapped[int] = mapped_column(Integer)
+    preparer_id: Mapped[int] = mapped_column(BigInteger)
+    preparer_name: Mapped[str] = mapped_column(String(100))
+    vin: Mapped[str] = mapped_column(String(17))
+    vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    service_code: Mapped[str] = mapped_column(String(50))
+    service_name: Mapped[str] = mapped_column(String(100))
+    price: Mapped[int] = mapped_column(Integer, default=0)
+    completed_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint('preparer_id', 'vin', 'service_code', 'year', 'month', name='uq_monthly_work_unique'),
+    )
+
+
+class MonthlyPhotographer(Base):
+    """Ежемесячная таблица работ фотографов"""
+    __tablename__ = "monthly_photographers"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    year: Mapped[int] = mapped_column(Integer)
+    month: Mapped[int] = mapped_column(Integer)
+    photographer_id: Mapped[int] = mapped_column(BigInteger)
+    photographer_name: Mapped[str] = mapped_column(String(100))
+    vin: Mapped[str] = mapped_column(String(17))
+    vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    photo_completed_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint('photographer_id', 'vin', 'year', 'month', name='uq_monthly_photo_unique'),
+    )
+
+
+
+class EngineCheckLog(Base):
+    """Журнал сверок номера двигателя"""
+    __tablename__ = "engine_check_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    # 🚗 Автомобиль (опционально)
+    vin: Mapped[Optional[str]] = mapped_column(String(17), nullable=True, index=True)  # ✅ Сделал nullable
+    vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+
+    # 👤 Кто проверял
+    checker_id: Mapped[int] = mapped_column(BigInteger)
+    checker_name: Mapped[str] = mapped_column(String(100))
+
+    # ✅ Результат
+    result: Mapped[str] = mapped_column(String(20))  # "match", "not_match", "unreadable"
+
+    # 🕐 Время
+    checked_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())

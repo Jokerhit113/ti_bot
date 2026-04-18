@@ -37,6 +37,7 @@ class VehicleRepository:
             # 🔄 Обновляем существующую запись
             existing.brand = vehicle_data.brand
             existing.model = vehicle_data.model
+            existing.modification = vehicle_data.modification
             existing.year = vehicle_data.year
             existing.mileage = vehicle_data.mileage
             existing.source = vehicle_data.source
@@ -63,6 +64,7 @@ class VehicleRepository:
                 vin=vehicle_data.vin,
                 brand=vehicle_data.brand,
                 model=vehicle_data.model,
+                modification=vehicle_data.modification,
                 year=vehicle_data.year,
                 mileage=vehicle_data.mileage,
                 source=vehicle_data.source,

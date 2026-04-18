@@ -16,6 +16,7 @@ from keyboards.admin_inline import (
     get_position_keyboard,
     get_confirm_keyboard
 )
+from keyboards.main_menu_inline import get_main_menu_keyboard
 from setting import MAIN_ADMIN_ID
 from states import AdminState
 
@@ -492,7 +493,7 @@ async def handle_position_received(message: types.Message, state: FSMContext):
             chat_id=user_id,
             text=(
                 f"👋 <b>Добро пожаловать!</b>\n\n"
-                f"Вы добавлены в бот администратором.\n\n"
+                f"Вы добавлены в бот.\n\n"
                 f"👤 Имя: {first_name}\n"
                 f"💼 Должность: {position}\n\n"
                 f"Теперь вы можете пользоваться ботом.\n"
@@ -627,7 +628,8 @@ async def cmd_start(message: types.Message):
                     f"👋 <b>С возвращением, {first_name}!</b>\n\n"
                     f"Ваша должность: {existing.position}\n"
                     f"Статус: {'✅ Активен' if existing.is_active else '❌ Заблокирован'}",
-                    parse_mode="HTML"
+                    parse_mode="HTML",
+                    reply_markup=get_main_menu_keyboard()
                 )
             else:
                 await message.answer(

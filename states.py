@@ -41,3 +41,11 @@ class AdminState(StatesGroup):
     edit_field = State()
     edit_user_id = State()
     edit_field_name = State()
+
+# states.py
+class WorkState(StatesGroup):
+    """Состояния для учёта работ"""
+    preparation_work = State()
+    report_select = State()
+
+

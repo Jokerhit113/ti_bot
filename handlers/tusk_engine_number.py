@@ -1,64 +1,120 @@
+# handlers/tusk_engine_number.py
 from aiogram import Router, F
 from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
-
-from keyboards.check_engine_number import get_keyboard_start_tusk_engine_number, get_keyboard_end_tusk_engine_number, \
+from keyboards.check_engine_number import (
+    get_keyboard_start_tusk_engine_number,
+    get_keyboard_end_tusk_engine_number,
     get_keyboard_change_response
+)
 from setting import ENGINE_NUMBER, TEST_CHANEL
 from states import TuskState
+from database.session import async_session
+from database.repositories.work_repo import WorkRepository
 
 tusk_engine_number_router = Router()
 
+
 @tusk_engine_number_router.callback_query(F.data == "tusk_engine_number")
 async def tusk_engine_number_callback_query(callback: CallbackQuery, state: FSMContext):
-    await callback.message.answer(text="<b>Отправь 1 фото ПТС с номером Двигателя!</b>",
-                                  parse_mode=ParseMode.HTML)
+    """Начало сверки номера двигателя"""
+    await callback.message.answer(
+        text="Отправь 1 фото ПТС с номером Двигателя!",
+        parse_mode=ParseMode.HTML
+    )
     await state.set_state(TuskState.engine_number)
-    await callback.answer("")
+    await callback.answer()
+
 
 @tusk_engine_number_router.message(TuskState.engine_number)
 async def get_photo_engine_number_pts(message: Message, state: FSMContext):
+    """Получение фото ПТС"""
     if not message.photo:
-        await message.answer("<b>Отправь ФОТОГРАФИЮ ПТС с номером ДВС!</b>",
-                             parse_mode=ParseMode.HTML)
-    else:
-        await message.copy_to(chat_id=TEST_CHANEL,
-                              reply_markup=await get_keyboard_start_tusk_engine_number(),
-                              caption=f"Задача по сверке отправил {message.from_user.first_name} @{message.from_user.username}")
-        await message.answer("<b>Задача по сверке Отправлена Подготовщикам!</b>",
-                             parse_mode=ParseMode.HTML)
-        await state.clear()
+        await message.answer(
+            "Отправь ФОТОГРАФИЮ ПТС с номером ДВС!",
+            parse_mode=ParseMode.HTML
+        )
+        return
+
+    # Сохраняем ID сообщения для последующего редактирования
+    await state.update_data(engine_message_id=message.message_id)
+
+    # Копируем в канал с клавиатурой
+    await message.copy_to(
+        chat_id=TEST_CHANEL,
+        reply_markup=await get_keyboard_start_tusk_engine_number(),
+        caption=f"Задача по сверке отправил {message.from_user.first_name} @{message.from_user.username}"
+    )
+
+    await message.answer(
+        "Задача по сверке Отправлена Подготовщикам!",
+        parse_mode=ParseMode.HTML
+    )
+    await state.clear()
+
 
 @tusk_engine_number_router.callback_query(F.data == "start_tusk_engine_number")
 async def start_tusk_engine_number(callback: CallbackQuery):
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                             f"{callback.message.from_user.first_name} @{callback.message.from_user.username} Взял задачу в работу.",
-                                        reply_markup=await get_keyboard_end_tusk_engine_number())
-
+    """Подготовщик взял задачу в работу"""
+    await callback.message.edit_caption(
+        caption=f"{callback.message.caption}\n\n"
+                f"{callback.from_user.first_name} @{callback.from_user.username} Взял задачу в работу.",
+        reply_markup=await get_keyboard_end_tusk_engine_number()
+    )
     await callback.answer()
+
 
 @tusk_engine_number_router.callback_query(F.data == "end_tusk_engine_number")
 async def end_tusk_engine_number(callback: CallbackQuery):
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                             f"{callback.message.from_user.first_name} @{callback.message.from_user.username} Завершил задачу.",
-                                        reply_markup=await get_keyboard_change_response())
+    """Подготовщик завершил сверку"""
+    await callback.message.edit_caption(
+        caption=f"{callback.message.caption}\n\n"
+                f"{callback.from_user.first_name} @{callback.from_user.username} Завершил задачу.",
+        reply_markup=await get_keyboard_change_response()
+    )
     await callback.answer()
 
-@tusk_engine_number_router.callback_query(F.data == "respond" or "does_not_match" or "unreadable")
-async def response_engine_tusk(callback: CallbackQuery):
+
+@tusk_engine_number_router.callback_query(F.data.in_(["respond", "does_not_match", "unreadable"]))
+async def response_engine_tusk(callback: CallbackQuery, state: FSMContext):
+    """
+    ✅ Результат сверки — ЗАПИСЬ В БД БЕЗ VIN
+    """
+    # Определяем результат
     if callback.data == "respond":
         response_tusk = "✅ Номер Двигателя Соответствует"
+        result_code = "match"
     elif callback.data == "does_not_match":
-       response_tusk = "❌ Номер Двигателя Не Соответствует"
+        response_tusk = "❌ Номер Двигателя Не Соответствует"
+        result_code = "not_match"
     elif callback.data == "unreadable":
         response_tusk = "⚠️ Номер Двигателя Не Читаемый"
+        result_code = "unreadable"
     else:
         response_tusk = "Нет результата"
+        result_code = "unreadable"
 
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                             f"<b>{response_tusk}</b>",
-                                        parse_mode=ParseMode.HTML,
-                                        reply_markup=None)
+    # ✅ Запись в БД (БЕЗ VIN!)
+    async with async_session() as session:
+        repo = WorkRepository(session)
+        await repo.add_engine_check(
+            vin=None,  # ✅ VIN не требуется
+            vehicle_id=None,
+            checker_id=callback.from_user.id,
+            checker_name=callback.from_user.first_name,
+            result=result_code
+        )
+        await session.commit()
+
+    # Редактируем сообщение с результатом
+    await callback.message.edit_caption(
+        caption=f"{callback.message.caption}\n\n<b>{response_tusk}</b>",
+        parse_mode=ParseMode.HTML,
+        reply_markup=None
+    )
+
+    # Копируем в канал сверок
     await callback.message.copy_to(chat_id=ENGINE_NUMBER)
+
     await callback.answer()

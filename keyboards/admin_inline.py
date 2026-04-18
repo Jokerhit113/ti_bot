@@ -11,6 +11,8 @@ def get_admin_main_keyboard() -> InlineKeyboardMarkup:
     builder.row(InlineKeyboardButton(text="👥 Пользователи", callback_data="admin:users_list"))
     builder.row(InlineKeyboardButton(text="➕ Добавить пользователя", callback_data="admin:user_add"))
     builder.row(InlineKeyboardButton(text="📊 Статистика", callback_data="admin:stats"))
+    builder.row(InlineKeyboardButton(text="📊 Отчёт по работам", callback_data="work_reports"))
+
     builder.row(InlineKeyboardButton(text="🔙 В главное меню", callback_data="menu_main"))
     return builder.as_markup()
 

@@ -27,6 +27,7 @@ from handlers.core.statistic import statistic_router
 from handlers.stock.stock import stock_router
 from handlers.preparation.to_preparation import to_preparation_router
 from handlers.tusk_engine_number import tusk_engine_number_router
+from handlers.work_tracking import work_tracking_router
 from services.sync_service import SyncService
 from setting import BOT_TOKEN, MAXPOSTER_TOKEN, MAIN_ADMIN_ID
 
@@ -54,6 +55,14 @@ async def on_startup():
     # 1. Инициализация БД
     await init_db()
     logger.info("🗄️ База данных подключена")
+
+    # Инициализация стоимостей работ
+    async with async_session() as session:
+        from database.repositories.work_repo import WorkRepository
+        from handlers.work_tracking import SERVICE_CATEGORIES
+
+        repo = WorkRepository(session)
+        await repo.init_work_costs(SERVICE_CATEGORIES)
 
     # 2. Создаём главного админа если нет
     async with async_session() as session:
@@ -92,6 +101,7 @@ async def on_startup():
 
     # 4. Подключаем хендлеры
     dp.include_router(admin_router)
+    dp.include_router(work_tracking_router)
     dp.include_router(stock_router)
     dp.include_router(main_menu_router)
     dp.include_router(back_menu_router)
@@ -109,6 +119,7 @@ async def on_startup():
     dp.include_router(get_all_photo_router)
     dp.include_router(china_router)
     dp.include_router(photozone_router)
+
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)
