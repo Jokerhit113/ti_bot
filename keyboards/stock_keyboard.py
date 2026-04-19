@@ -92,8 +92,9 @@ def get_vehicles_keyboard(brand: str, model: str, vehicles: List[dict], page: in
 
     for v in vehicles_page:
         vin_last4 = v['vin'][-4:] if v['vin'] and len(v['vin']) >= 4 else "????"
-        modification = v['modification'] if v['modification'] else "Не указано"
-        year = v['year'] if v['year'] else "Не указано"
+        modification = v['modification'] if v['modification'] else "..."
+
+        year = v['year'] if v['year'] else "????"
         builder.row(
             InlineKeyboardButton(
                 text=f"{year} г. | {modification}: {vin_last4}",

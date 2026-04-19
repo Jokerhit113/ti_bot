@@ -5,7 +5,7 @@ from aiogram.types import CallbackQuery
 from keyboards.main_menu_inline import get_vehicle_details_keyboard
 from keyboards.carwash_kb import menu_carwash_task, start_carwash, finish_carwash
 from keyboards.preparation_task import menu_preparation_task
-from setting import TEST_CHANEL, get_datetime
+from setting import get_datetime, CAR_WASH, AWAIT_PREPARATION
 
 carwash_router = Router()
 
@@ -29,7 +29,7 @@ async def back_menu_car(callback: CallbackQuery):
 
 @carwash_router.callback_query(F.data == "carwash_push")
 async def carwash_push(callback: CallbackQuery):
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=CAR_WASH,
                                    reply_markup=await start_carwash())
     await callback.message.delete()
     await callback.answer("✅ Автомобиль поставлен в очередь на Мойку!",
@@ -47,9 +47,9 @@ async def carwash_finish(callback: CallbackQuery):
     dt = await get_datetime()
     await callback.message.edit_caption(caption=f"{callback.message.caption}\n"
                                                 f"{dt}\n"
-                                                f"<b>Автомобиль вернулся с мойки</b>",
+                                                f"💦 <b>Автомобиль вернулся с мойки</b>",
                                         parse_mode=ParseMode.HTML)
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=AWAIT_PREPARATION,
                                    reply_markup=await menu_preparation_task())
     await callback.message.delete()
     await callback.answer()

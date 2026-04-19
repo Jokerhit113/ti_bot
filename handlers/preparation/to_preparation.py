@@ -2,11 +2,13 @@ from aiogram import Router, F, Bot
 from aiogram.enums import ParseMode
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
+
+from handlers.core.get_info_user_to_db import get_info_user_to_db
 from keyboards.main_menu_inline import back_to_main_menu_kb
 from keyboards.preparation_task import get_keyboard_preparation_task, end_start_preparation_task, menu_preparation_task
 from keyboards.preparation_work_kb import get_services_categories_keyboard
 from keyboards.reply_keyboard.preparation_task_reply import get_services_reply_keyboard
-from setting import TEST_CHANEL, get_datetime
+from setting import PREPARATION, get_datetime, AWAIT_PREPARATION
 from states import PreparationState
 
 to_preparation_router = Router()
@@ -39,7 +41,7 @@ async def get_text_preparation(message: Message, state: FSMContext, bot: Bot):
     await state.update_data(tasks=current_tasks)
     tasks_text = "\n".join([f"• {task}" for task in current_tasks])
     updated_text = (
-        f"<b>📋 Задачи по подготовке:</b>\n\n"
+        f"<b>📋 Задачи по подготовке:</b>\n"
         f"{tasks_text}\n\n"
     )
     await bot.edit_message_text(
@@ -61,7 +63,7 @@ async def that_right_preparation_text(callback: CallbackQuery, state: FSMContext
     text = f"{lines[4]}\n{lines[0]}\n{lines[1]}\n{lines[5]}"
     text_preparation = callback.message.text.strip()
     await callback.message.delete_reply_markup()
-    await bot.send_photo(chat_id=TEST_CHANEL,
+    await bot.send_photo(chat_id=AWAIT_PREPARATION,
                          photo=photo,
                          caption=f"{text} \n\n"
                                  f"{text_preparation}",
@@ -78,27 +80,52 @@ async def that_right_preparation_text(callback: CallbackQuery, state: FSMContext
 
 @to_preparation_router.callback_query(F.data == "start_preparation")
 async def start_preparation(callback: CallbackQuery):
-    date_time = await get_datetime()
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                                f"@{callback.from_user.username} {callback.from_user.first_name} <b>Взял автомобиль в работу! {date_time}</b>",
-                                        parse_mode=ParseMode.HTML,
-                                        reply_markup=await end_start_preparation_task())
-    await callback.answer()
+    user_id = callback.from_user.id
+    existing = await get_info_user_to_db(user_id)
+    if existing:
+        if existing.position == "Техник":
+            date_time = await get_datetime()
+            await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
+                                                        f"{existing.last_name} {existing.first_name} <b>Взял автомобиль в работу! {date_time}</b>",
+                                                parse_mode=ParseMode.HTML,
+                                                reply_markup=await end_start_preparation_task())
+            await callback.answer()
+        else:
+            await callback.answer("Подготовку может делать только ТЕХНИК", show_alert=True)
+    else:
+        await callback.answer("Нет Доступа к Подготовке", show_alert=True)
 
 
 @to_preparation_router.callback_query(F.data == "end_preparation")
 async def end_preparation(callback: CallbackQuery):
-    date_time = await get_datetime()
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                                f"@{callback.from_user.username} {callback.from_user.first_name} <b>Завершил подготовку! {date_time}</b>",
-                                        parse_mode=ParseMode.HTML,
-                                        reply_markup=await get_services_categories_keyboard())
-    await callback.answer()
+    user_id = callback.from_user.id
+    existing = await get_info_user_to_db(user_id)
+    if existing:
+        if existing.position == "Техник":
+            date_time = await get_datetime()
+            await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
+                                                        f"{existing.last_name} {existing.first_name} <b>Завершил подготовку! {date_time}</b>",
+                                                parse_mode=ParseMode.HTML,
+                                                reply_markup=await get_services_categories_keyboard())
+            await callback.answer()
+        else:
+            await callback.answer("Подготовку может делать только ТЕХНИК", show_alert=True)
+    else:
+        await callback.answer("Нет Доступа к Подготовке", show_alert=True)
+
 
 @to_preparation_router.callback_query(F.data == "preparation_is_completed")
 async def preparation_is_completed(callback: CallbackQuery):
-    date_time = await get_datetime()
-    await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
-                                                f"Подготовка Завершена! {date_time}",
-                                        reply_markup=None)
-    await callback.answer(text="Подготовка авто завершена! Если есть дополнительные работы - пропиши их в комментариях!", show_alert=True)
+    user_id = callback.from_user.id
+    existing = await get_info_user_to_db(user_id)
+    if existing:
+        if existing.position == "Техник":
+            date_time = await get_datetime()
+            await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
+                                                        f"Подготовка Завершена! {date_time}",
+                                                reply_markup=None)
+            await callback.answer(text="Подготовка авто завершена! Если есть дополнительные работы - пропиши их в комментариях!", show_alert=True)
+        else:
+            await callback.answer("Подготовку может делать только ТЕХНИК", show_alert=True)
+    else:
+        await callback.answer("Нет Доступа к Подготовке", show_alert=True)

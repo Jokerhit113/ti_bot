@@ -9,27 +9,29 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from database.session import init_db, close_db, async_session
-from handlers.admin import admin_router
-from handlers.check_notes import check_notes_router
-from handlers.get_all_photo import get_all_photo_router
-from handlers.get_autoteka import get_autoteka_router
+from handlers.admin_menu.admin import admin_router
+from handlers.car_info.check_notes import check_notes_router
+from handlers.car_info.get_all_photo import get_all_photo_router
+from handlers.car_info.get_autoteka import get_autoteka_router
 from handlers.preparation.await_preparation import await_preparation_router
 from handlers.preparation.carwash import carwash_router
 from handlers.preparation.china import china_router
 from handlers.preparation.photozone import photozone_router
-from handlers.statistics_check import statistics_check_router
+from handlers.admin_menu.statistics_check import statistics_check_router
 from handlers.stock.back_menu import back_menu_router
 from handlers.core.delete_message import delete_message_router
 from handlers.core.main_menu import main_menu_router
 from handlers.preparation.preparation_work import preparation_work_router
-from handlers.search_to_vin import search_to_vin_router
+from handlers.car_info.search_to_vin import search_to_vin_router
 from handlers.core.statistic import statistic_router
 from handlers.stock.stock import stock_router
 from handlers.preparation.to_preparation import to_preparation_router
-from handlers.tusk_engine_number import tusk_engine_number_router
-from handlers.work_tracking import work_tracking_router
+from handlers.preparation.tusk_engine_number import tusk_engine_number_router
+from handlers.core.work_tracking import work_tracking_router
 from services.sync_service import SyncService
 from setting import BOT_TOKEN, MAXPOSTER_TOKEN, MAIN_ADMIN_ID
+from database.repositories.work_repo import WorkRepository
+from handlers.core.work_tracking import SERVICE_CATEGORIES
 
 # ✅ Настройка логирования
 logging.basicConfig(
@@ -51,6 +53,7 @@ async def on_startup():
 
     logger.info("🚀 Запуск приложения...")
 
+
     # 1. Инициализация БД
     # 1. Инициализация БД
     await init_db()
@@ -58,9 +61,6 @@ async def on_startup():
 
     # Инициализация стоимостей работ
     async with async_session() as session:
-        from database.repositories.work_repo import WorkRepository
-        from handlers.work_tracking import SERVICE_CATEGORIES
-
         repo = WorkRepository(session)
         await repo.init_work_costs(SERVICE_CATEGORIES)
 
@@ -156,17 +156,6 @@ async def main():
     finally:
         await on_shutdown()
 
-
-# if __name__ == "__main__":
-#     if sys.platform != "win32":
-#         loop = asyncio.get_event_loop()
-#         for sig in (signal.SIGTERM, signal.SIGINT):
-#             loop.add_signal_handler(
-#                 sig,
-#                 lambda: asyncio.create_task(on_shutdown())
-#             )
-#
-#     asyncio.run(main())
 
 if __name__ == "__main__":  # ✅ __name__ вместо name
     # 🪟 На Windows signal handlers не работают — используем try/except

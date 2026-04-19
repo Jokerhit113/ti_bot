@@ -8,6 +8,7 @@ from sqlalchemy import select, func
 from database.session import async_session
 from database.models import AdminUser
 from database.repositories.admin_repo import AdminRepository
+from handlers.core.get_info_user_to_db import get_info_user_to_db
 from keyboards.admin_inline import (
     get_admin_main_keyboard,
     get_users_list_keyboard,
@@ -25,7 +26,6 @@ admin_router = Router()
 
 
 # ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
-# handlers/admin.py — в начало файла, после импортов
 
 def extract_user_id_from_callback(callback_data: str) -> int:
     """
@@ -614,42 +614,25 @@ async def handle_admin_stats(callback: types.CallbackQuery):
 async def cmd_start(message: types.Message):
     """Обработка /start — автоматическая регистрация"""
     user_id = message.from_user.id
-    username = message.from_user.username
-    first_name = message.from_user.first_name
-    last_name = message.from_user.last_name
+    existing = await get_info_user_to_db(user_id)
 
-    async with async_session() as session:
-        repo = AdminRepository(session)
-        existing = await repo.get_user_by_id(user_id)
-
-        if existing:
-            if existing.is_active:
-                await message.answer(
-                    f"👋 <b>С возвращением, {first_name}!</b>\n\n"
-                    f"Ваша должность: {existing.position}\n"
-                    f"Статус: {'✅ Активен' if existing.is_active else '❌ Заблокирован'}",
-                    parse_mode="HTML",
-                    reply_markup=get_main_menu_keyboard()
-                )
-            else:
-                await message.answer(
-                    "❌ <b>Ваш доступ заблокирован</b>\n\nОбратитесь к администратору.",
-                    parse_mode="HTML"
-                )
-            return
-
-        await repo.create_user(
-            user_id=user_id,
-            username=username,
-            first_name=first_name,
-            last_name=last_name,
-            position="Сотрудник",
+    if existing:
+        if existing.is_active:
+            await message.answer(
+                f"👋 <b>С возвращением, {existing.last_name} {existing.first_name}!</b>\n\n"
+                f"Ваша должность: {existing.position}\n"
+                f"Статус: {'✅ Активен' if existing.is_active else '❌ Заблокирован'}",
+                parse_mode="HTML",
+                reply_markup=get_main_menu_keyboard()
+            )
+        else:
+            await message.answer(
+                "❌ <b>Ваш доступ заблокирован</b>\n\nОбратитесь к администратору.",
+                parse_mode="HTML"
+            )
+        return
+    else:
+        await message.answer(
+            "❌ <b>У Вас нету доступа к боту</b>",
+            parse_mode="HTML"
         )
-        await session.commit()
-
-    await message.answer(
-        f"👋 <b>Добро пожаловать, {first_name}!</b>\n\n"
-        f"Вы зарегистрированы в системе.\n"
-        f"Ваша должность: Сотрудник",
-        parse_mode="HTML"
-    )

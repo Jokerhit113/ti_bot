@@ -20,6 +20,7 @@ class Vehicle(Base):
     brand: Mapped[str] = mapped_column(String(50), default="Не указано")
     model: Mapped[str] = mapped_column(String(50), default="Не указано")
     modification: Mapped[str] = mapped_column(String(50), default="Не указано")
+    complectation: Mapped[str] = mapped_column(Text, default="Не указана")
     year: Mapped[int] = mapped_column(Integer, default=0)
     mileage: Mapped[int] = mapped_column(Integer, default=0)
 

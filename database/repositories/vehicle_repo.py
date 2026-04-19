@@ -38,6 +38,7 @@ class VehicleRepository:
             existing.brand = vehicle_data.brand
             existing.model = vehicle_data.model
             existing.modification = vehicle_data.modification
+            existing.complectation = vehicle_data.complectation
             existing.year = vehicle_data.year
             existing.mileage = vehicle_data.mileage
             existing.source = vehicle_data.source
@@ -65,6 +66,7 @@ class VehicleRepository:
                 brand=vehicle_data.brand,
                 model=vehicle_data.model,
                 modification=vehicle_data.modification,
+                complectation=vehicle_data.complectation,
                 year=vehicle_data.year,
                 mileage=vehicle_data.mileage,
                 source=vehicle_data.source,

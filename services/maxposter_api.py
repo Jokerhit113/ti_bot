@@ -13,6 +13,7 @@ class VehicleInfo:
     brand: str = "Не указано"
     model: str = "Не указано"
     modification: str = "Не указано"
+    complectation: str = "Не указана"
     year: int = 0
     mileage: int = 0
     vin: str = "Не указано"
@@ -167,6 +168,7 @@ class MaxPosterAPI:
         brand = vehicle.get('brand', {}).get('name', 'Не указано')
         model = vehicle.get('model', {}).get('name', 'Не указано')
         modification = vehicle.get('modification', {}).get('name', 'Не указано')
+        complectation = (vehicle.get('complectation') or {}).get('name', "Не указана") or 'Не указана'
         year = vehicle.get('year', 0)
         mileage = vehicle.get('mileage', 0)
         vin = vehicle.get('vin', 'Не указано')
@@ -212,6 +214,7 @@ class MaxPosterAPI:
             brand=brand,
             model=model,
             modification=modification,
+            complectation=complectation,
             year=year,
             mileage=mileage,
             vin=vin,

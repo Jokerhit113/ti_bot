@@ -3,7 +3,10 @@ def get_caption_stock_car(vehicle):
     mileage_text = f"{vehicle.mileage:,} км" if vehicle.mileage else "Не указан"
     price_text = f"{vehicle.price:,} ₽" if vehicle.price else "Не указана"
     acquisition_text = vehicle.acquisition_date[:10] if vehicle.acquisition_date else "Не указано"
-    notice_text = vehicle.notice if vehicle.notice else "Нет"
+    if vehicle.complectation == "Не указана":
+        complectation = " "
+    else:
+        complectation = vehicle.complectation
     contract_type = vehicle.contract_type
     if contract_type == "trade_in_new":
         contract_type = "Trade In Новые"
@@ -21,7 +24,7 @@ def get_caption_stock_car(vehicle):
         contract_type = "Не указан"
 
     description = (
-        f"🚗 <b>{vehicle.brand} {vehicle.model} {vehicle.modification}</b> ({vehicle.year})\n"
+        f"🚗 <b>{vehicle.brand} {vehicle.model} {vehicle.modification}</b> <i>{complectation}</i> ({vehicle.year})\n"
         f"📍 <b>Поступление:</b> {contract_type}\n\n"  # ← Добавлено
         f"🏷️ <b>Статус:</b> {vehicle.status}\n"
         f"🔢 <b>VIN:</b> <code>{vehicle.vin}</code>\n"

@@ -4,16 +4,16 @@ from aiogram.types import CallbackQuery
 
 from keyboards.china_kb import start_china, finish_china
 from keyboards.preparation_task import menu_preparation_task
-from setting import TEST_CHANEL, get_datetime
+from setting import CHINA, get_datetime, AWAIT_PREPARATION
 
 china_router = Router()
 
 @china_router.callback_query(F.data == "go_to_china")
 async def _go_to_china(callback: CallbackQuery):
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=CHINA,
                                    reply_markup=await start_china())
     await callback.message.delete()
-    await callback.answer("✅ Автомобиль поставлен в очередь на Мойку!",
+    await callback.answer("✅ Автомобиль в Малярке! 🇨🇳",
                           show_alert=True)
     await callback.answer()
 
@@ -30,7 +30,7 @@ async def _finish_china(callback: CallbackQuery):
                                                 f"{dt}\n"
                                                 f"<b>🇨🇳 Автомобиль вернулся с Китая</b>",
                                         parse_mode=ParseMode.HTML)
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=AWAIT_PREPARATION,
                                    reply_markup=await menu_preparation_task())
     await callback.message.delete()
     await callback.answer()

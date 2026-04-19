@@ -8,7 +8,7 @@ from aiogram.types import InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from database.session import async_session
 from database.repositories.work_repo import WorkRepository
-from handlers.report_generator import generate_full_report_excel
+from handlers.admin_menu.report_generator import generate_full_report_excel
 from keyboards.preparation_work_kb import get_services_categories_keyboard, get_service_category_keyboard
 from keyboards.work_inline import (
     get_month_select_keyboard,
@@ -16,7 +16,7 @@ from keyboards.work_inline import (
     get_preparer_vin_detail_keyboard
 )
 
-from setting import TEST_CHANEL, get_datetime
+from setting import get_datetime, AWAIT_PREPARATION
 from keyboards.preparation_task import menu_preparation_task
 from aiogram.types import BufferedInputFile
 
@@ -236,7 +236,7 @@ async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMConte
         caption=f"{callback.message.caption}\n{dt}\n📸 Автомобиль вернулся Фотозоны",
         parse_mode=ParseMode.HTML
     )
-    await callback.message.copy_to(chat_id=TEST_CHANEL, reply_markup=await menu_preparation_task())
+    await callback.message.copy_to(chat_id=AWAIT_PREPARATION, reply_markup=await menu_preparation_task())
     await callback.message.delete()
     await callback.answer("📸 Фотозона завершена!")
 

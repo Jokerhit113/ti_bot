@@ -48,4 +48,3 @@ class WorkState(StatesGroup):
     preparation_work = State()
     report_select = State()
 
-

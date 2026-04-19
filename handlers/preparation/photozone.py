@@ -4,13 +4,13 @@ from aiogram.types import CallbackQuery
 
 from keyboards.photozone_kb import start_photozone, finish_photozone
 from keyboards.preparation_task import menu_preparation_task
-from setting import TEST_CHANEL, get_datetime
+from setting import PHOTO_ZONE, get_datetime, AWAIT_PREPARATION
 
 photozone_router = Router()
 
 @photozone_router.callback_query(F.data == "go_to_photozone")
 async def _go_to_photozone(callback: CallbackQuery):
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=PHOTO_ZONE,
                                    reply_markup=await start_photozone())
     await callback.message.delete()
     await callback.answer("✅ Автомобиль Отправлен на Фотозону",
@@ -30,7 +30,7 @@ async def _finish_photozone(callback: CallbackQuery):
                                                 f"{dt}\n"
                                                 f"<b>📸 Автомобиль вернулся Фотозоны</b>",
                                         parse_mode=ParseMode.HTML)
-    await callback.message.copy_to(chat_id=TEST_CHANEL,
+    await callback.message.copy_to(chat_id=AWAIT_PREPARATION,
                                    reply_markup=await menu_preparation_task())
     await callback.message.delete()
     await callback.answer()

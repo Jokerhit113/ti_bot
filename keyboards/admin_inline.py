@@ -94,7 +94,7 @@ def get_position_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="Менеджер по продажам"), KeyboardButton(text="Менеджер по приёму")],
-            [KeyboardButton(text="Руководитель"), KeyboardButton(text="Подготовщик")],
+            [KeyboardButton(text="Руководитель"), KeyboardButton(text="Техник")],
             [KeyboardButton(text="Пользователь"), KeyboardButton(text="Фотограф")],
             [KeyboardButton(text="❌ Отмена")]
         ],
