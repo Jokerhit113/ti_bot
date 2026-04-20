@@ -69,7 +69,7 @@ async def start_tusk_engine_number(callback: CallbackQuery):
         if existing.position == "Техник":
             await callback.message.edit_caption(
                 caption=f"{callback.message.caption}\n\n"
-                        f"{callback.from_user.first_name} @{callback.from_user.username} Взял задачу в работу.",
+                        f"{existing.last_name} {existing.first_name} Взял задачу в работу.",
                 reply_markup=await get_keyboard_end_tusk_engine_number()
             )
             await callback.answer()
@@ -87,7 +87,7 @@ async def end_tusk_engine_number(callback: CallbackQuery):
         if existing.position == "Техник":
             await callback.message.edit_caption(
                 caption=f"{callback.message.caption}\n\n"
-                        f"{callback.from_user.first_name} @{callback.from_user.username} Завершил задачу.",
+                        f"{existing.last_name} {existing.first_name} Завершил задачу.",
                 reply_markup=await get_keyboard_change_response()
             )
             await callback.answer()
@@ -126,7 +126,7 @@ async def response_engine_tusk(callback: CallbackQuery, state: FSMContext):
                     vin=None,  # ✅ VIN не требуется
                     vehicle_id=None,
                     checker_id=callback.from_user.id,
-                    checker_name=callback.from_user.first_name,
+                    checker_name=f"{existing.last_name} {existing.first_name}",
                     result=result_code
                 )
                 await session.commit()

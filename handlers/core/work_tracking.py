@@ -9,6 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from database.session import async_session
 from database.repositories.work_repo import WorkRepository
 from handlers.admin_menu.report_generator import generate_full_report_excel
+from handlers.core.get_info_user_to_db import get_info_user_to_db
 from keyboards.preparation_work_kb import get_services_categories_keyboard, get_service_category_keyboard
 from keyboards.work_inline import (
     get_month_select_keyboard,
@@ -235,10 +236,10 @@ async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMConte
             await api.close()  # 🔧 Закрываем сессию API
     else:
         status_text = "⚠️ vehicle_id не найден в БД\n"
-
+    user = await get_info_user_to_db(callback.from_user.id)
     # 🔧 5. Записываем работу фотографа в БД
     photographer_id = callback.from_user.id
-    photographer_name = callback.from_user.first_name
+    photographer_name = f"{user.last_name} {user.first_name}"
     now = datetime.now()
     year = now.year
     month = now.month

@@ -27,7 +27,7 @@ def get_users_list_keyboard(users: List[AdminUser], page: int = 0, page_size: in
     for user in users_page:
         status = "✅" if user.is_active else "❌"
         admin_mark = "👑" if user.is_main_admin else ""
-        text = f"{status} {admin_mark} {user.first_name} {user.last_name or ''} (@{user.username})"
+        text = f"{status} {admin_mark} {user.first_name} {user.last_name or ''}"
         builder.row(
             InlineKeyboardButton(text=text[:50], callback_data=f"admin:user_edit:{user.user_id}")
         )
