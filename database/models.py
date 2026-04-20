@@ -152,9 +152,6 @@ class MonthlyPhotographer(Base):
     vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     photo_completed_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    __table_args__ = (
-        UniqueConstraint('photographer_id', 'vin', 'year', 'month', name='uq_monthly_photo_unique'),
-    )
 
 
 

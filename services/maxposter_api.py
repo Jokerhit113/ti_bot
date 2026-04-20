@@ -56,6 +56,68 @@ class MaxPosterAPI:
             )
         return self._session
 
+    async def close(self):
+        if self._session and not self._session.closed:
+            await self._session.close()
+            logger.info("🔌 Сессия закрыта")
+
+    # services/maxposter_api.py (добавь в класс MaxPosterAPI)
+
+    async def remove_vehicle_status(
+            self,
+            vehicle_id: int,
+            status_type: str = "content_preparation",
+            deletion_comment: str = "Фотосессия завершена"
+    ) -> bool:
+        """
+        Снятие статуса с автомобиля через MaxPoster API
+
+        :param vehicle_id: ID автомобиля из MaxPoster
+        :param status_type: тип статуса (по умолчанию "content_preparation")
+        :param deletion_comment: комментарий для удаления статуса
+        :return: True если успешно, False если ошибка
+        """
+        # 🔧 Используем правильный атрибут сессии и метод получения
+        session = await self._get_session()
+
+        # Формируем URL (проверь что BASE_URL не дублирует путь)
+        # Если self.BASE_URL = "https://api.maxposter.ru/partners-api"
+        url = f"{self.BASE_URL}/vehicles/{vehicle_id}/{status_type}/delete"
+
+        # Тело запроса
+        payload = {
+            "deletionComment": deletion_comment
+        }
+
+        headers = {
+            "Authorization": self.auth_header,
+            "Content-Type": "application/json"
+        }
+
+        try:
+            async with session.post(url, json=payload, headers=headers) as resp:
+                logger.info(f"🗑️ Запрос снятия статуса: {resp.url} | Статус: {resp.status}")
+
+                if resp.status in (200, 204):
+                    logger.info(f"✅ Статус '{status_type}' успешно снят с авто {vehicle_id}")
+                    return True
+                elif resp.status == 404:
+                    logger.warning(f"⚠️ Автомобиль {vehicle_id} или статус '{status_type}' не найден")
+                elif resp.status == 401:
+                    logger.error(f"❌ Ошибка авторизации: проверь MAXPOSTER_TOKEN")
+                elif resp.status == 403:
+                    logger.error(f"❌ Доступ запрещён: токен не имеет прав на изменение статусов")
+                else:
+                    error_text = await resp.text()
+                    logger.error(f"❌ Ошибка API {resp.status}: {error_text[:200]}")
+
+        except aiohttp.ClientConnectorError as e:
+            logger.error(f"❌ Не удалось подключиться к API: {e}")
+        except Exception as e:
+            logger.error(f"❌ Исключение при снятии статуса: {type(e).__name__}: {e}", exc_info=True)
+
+        return False
+
     # services/maxposter_api.py — метод _fetch_vehicles_page
     async def _fetch_vehicles_page(
             self,
@@ -237,19 +299,19 @@ class MaxPosterAPI:
 
     def _parse_status_note(self, status, vehicle: Dict[str, Any]):
         if status == "📸 Подготовка контента":
-            status_note = vehicle.get('statuses', {}).get('inContent', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inContent', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "🔧 Ремонт":
-            status_note = vehicle.get('statuses', {}).get('inRepair', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inRepair', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "⚙️ Подготовка":
-            status_note = vehicle.get('statuses', {}).get('inPresalePreparation', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inPresalePreparation', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "🔒 Резерв":
-            status_note = vehicle.get('statuses', {}).get('inReserve', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inReserve', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "🛤 Логистика":
-            status_note = vehicle.get('statuses', {}).get('inLogistics', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inLogistics', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "🚨 Юридические проблемы":
-            status_note = vehicle.get('statuses', {}).get('inLegal', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inLegal', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         elif status == "🧾 Прочие проблемы":
-            status_note = vehicle.get('statuses', {}).get('inProblems', {}).get('creationComment', 'Нет заметок')
+            status_note = vehicle.get('statuses', {}).get('inProblems', {}).get('creationComment', 'Нет заметок') or 'Задачи не прописаны'
         else:
             status_note = f"Задачи не прописаны! {status}"
 
@@ -310,7 +372,3 @@ class MaxPosterAPI:
 
         return "❓ Статус не определён"
 
-    async def close(self):
-        if self._session and not self._session.closed:
-            await self._session.close()
-            logger.info("🔌 Сессия закрыта")

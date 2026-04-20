@@ -10,6 +10,7 @@ from keyboards.check_engine_number import (
     get_keyboard_end_tusk_engine_number,
     get_keyboard_change_response
 )
+from keyboards.main_menu_inline import back_to_main_menu_kb
 from setting import ENGINE_NUMBER, DEJAVU
 from states import TuskState
 from database.session import async_session
@@ -43,15 +44,18 @@ async def get_photo_engine_number_pts(message: Message, state: FSMContext):
     await state.update_data(engine_message_id=message.message_id)
 
     # Копируем в канал с клавиатурой
+    user = await get_info_user_to_db(message.from_user.id)
     await message.copy_to(
         chat_id=ENGINE_NUMBER,
         reply_markup=await get_keyboard_start_tusk_engine_number(),
-        caption=f"Задача по сверке отправил {message.from_user.first_name} @{message.from_user.username}"
+        caption=f"Задача по сверке отправил <b>{user.last_name} {user.first_name}</b>",
+        parse_mode=ParseMode.HTML
     )
 
     await message.answer(
         "Задача по сверке Отправлена Подготовщикам!",
-        parse_mode=ParseMode.HTML
+        parse_mode=ParseMode.HTML,
+        reply_markup=await back_to_main_menu_kb()
     )
     await state.clear()
 

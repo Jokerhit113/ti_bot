@@ -145,6 +145,5 @@ async def handle_view_all_photos(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer(
         f"✅ <b>Готово!</b>\n\n"
         f"Отправлено {total_photos} фотографий в {total_albums} альбомах.",
-        parse_mode="HTML",
-        reply_markup=await back_to_main_menu()
+        parse_mode="HTML"
     )

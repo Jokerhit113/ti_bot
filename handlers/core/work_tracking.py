@@ -15,8 +15,9 @@ from keyboards.work_inline import (
     get_preparers_list_keyboard,
     get_preparer_vin_detail_keyboard
 )
+from services.maxposter_api import MaxPosterAPI
 
-from setting import get_datetime, AWAIT_PREPARATION
+from setting import get_datetime, AWAIT_PREPARATION, MAXPOSTER_TOKEN
 from keyboards.preparation_task import menu_preparation_task
 from aiogram.types import BufferedInputFile
 
@@ -192,28 +193,59 @@ async def handle_service_select(callback: types.CallbackQuery, state: FSMContext
 
 @work_tracking_router.callback_query(F.data == "finish_photozone")
 async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMContext):
-    """Завершение фотозоны — запись работы фотографа"""
-    data = await state.get_data()
-    text_caption = callback.message.caption
+    """Завершение фотозоны — запись работы фотографа + снятие статуса в MaxPoster"""
+
+    # 🔧 1. Извлекаем VIN из caption
+    text_caption = callback.message.caption or ""
+    vin = None
     for line in text_caption.split('\n'):
         if '🔢 VIN:' in line:
             vin = line.split('🔢 VIN:')[1].strip()
             break
-    vehicle_id = data.get("current_vehicle_id")
 
+    # 🔧 2. Проверяем VIN СРАЗУ (до любых операций)
     if not vin:
         await callback.answer("⚠️ VIN не определён", show_alert=True)
         return
 
+    # 🔧 3. Получаем vehicle_id из БД
+    vehicle_id = None
+    async with async_session() as session:
+        from database.repositories.vehicle_repo import VehicleRepository
+        repo = VehicleRepository(session)
+        vehicle = await repo.get_vehicle_by_vin(vin)
+        if vehicle:
+            vehicle_id = vehicle.vehicle_id  # ID из MaxPoster API
+
+    # 🔧 4. Снимаем статус в MaxPoster (если есть vehicle_id)
+    status_text = ""
+    if vehicle_id:
+        from services.maxposter_api import MaxPosterAPI
+        from setting import MAXPOSTER_TOKEN
+
+        api = MaxPosterAPI(auth_token=MAXPOSTER_TOKEN)
+        try:
+            success = await api.remove_vehicle_status(
+                vehicle_id=vehicle_id,
+                status_type="content_preparation",
+                deletion_comment="Фотосессия завершена пользователем через бота"
+            )
+            status_text = "✅ Статус снят в MaxPoster\n" if success else "⚠️ Не удалось снять статус в MaxPoster\n"
+        finally:
+            await api.close()  # 🔧 Закрываем сессию API
+    else:
+        status_text = "⚠️ vehicle_id не найден в БД\n"
+
+    # 🔧 5. Записываем работу фотографа в БД
     photographer_id = callback.from_user.id
     photographer_name = callback.from_user.first_name
     now = datetime.now()
     year = now.year
     month = now.month
 
-    # 🔧 ИСПРАВЛЕНО: Явное закрытие сессии
     async with async_session() as session:
         try:
+            from database.repositories.work_repo import WorkRepository
             repo = WorkRepository(session)
             await repo.add_photo_work(
                 photographer_id=photographer_id,
@@ -225,20 +257,31 @@ async def handle_finish_photozone(callback: types.CallbackQuery, state: FSMConte
             )
             await session.commit()
         except Exception as e:
-            logger.error(f"Ошибка записи фотографа: {e}")
+            logger.error(f"❌ Ошибка записи работы фотографа: {e}")
             await session.rollback()
-            raise
-        finally:
-            await session.close()  # 🔧 Явное закрытие
 
-    dt = await get_datetime()
-    await callback.message.edit_caption(
-        caption=f"{callback.message.caption}\n{dt}\n📸 Автомобиль вернулся Фотозоны",
-        parse_mode=ParseMode.HTML
-    )
-    await callback.message.copy_to(chat_id=AWAIT_PREPARATION, reply_markup=await menu_preparation_task())
-    await callback.message.delete()
-    await callback.answer("📸 Фотозона завершена!")
+    # 🔧 6. Обновляем интерфейс
+    try:
+        dt = await get_datetime()
+        await callback.message.edit_caption(
+            caption=f"{callback.message.caption}\n"
+                    f"{dt}\n"
+                    f"📸 Автомобиль вернулся из Фотозоны\n"
+                    f"{status_text}",
+            parse_mode=ParseMode.HTML
+        )
+
+        await callback.message.copy_to(
+            chat_id=AWAIT_PREPARATION,  # или TEST_CHANEL — проверь константу
+            reply_markup=await menu_preparation_task()
+        )
+        await callback.message.delete()
+
+    except Exception as e:
+        logger.error(f"❌ Ошибка обновления интерфейса: {e}")
+
+    await callback.answer("📸 Фотосессия завершена!", show_alert=True)
+
 
 
 @work_tracking_router.callback_query(F.data.in_(["respond", "does_not_match", "unreadable"]))
