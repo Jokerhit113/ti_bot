@@ -118,6 +118,22 @@ class WorkCost(Base):
                                                  onupdate=func.now())
 
 
+class WorkCostPhotographer(Base):
+    """Таблица стоимости работ фотографа (отдельная от подготовщиков)"""
+    __tablename__ = "work_costs_photographer"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    service_code: Mapped[str] = mapped_column(String(50), unique=True, index=True)  # photo_service:wheels_blackening
+    service_name: Mapped[str] = mapped_column(String(100))  # Чернение колёс
+    price: Mapped[int] = mapped_column(Integer, default=0)  # Стоимость в рублях
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now(),
+                                                 onupdate=func.now())
+
+    def __repr__(self):
+        return f"<WorkCostPhotographer {self.service_name} — {self.price}₽>"
+
+
 class MonthlyWork(Base):
     """Ежемесячная таблица выполненных работ подготовщиков"""
     __tablename__ = "monthly_works"
@@ -139,18 +155,37 @@ class MonthlyWork(Base):
     )
 
 
+# database/models.py (обнови класс MonthlyPhotographer)
+
 class MonthlyPhotographer(Base):
     """Ежемесячная таблица работ фотографов"""
     __tablename__ = "monthly_photographers"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    # 📅 Период
     year: Mapped[int] = mapped_column(Integer)
     month: Mapped[int] = mapped_column(Integer)
+
+    # 📸 Фотограф
     photographer_id: Mapped[int] = mapped_column(BigInteger)
     photographer_name: Mapped[str] = mapped_column(String(100))
+
+    # 🚗 Автомобиль
     vin: Mapped[str] = mapped_column(String(17))
     vehicle_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+
+    # 🔧 Работа (🆕 Добавлено)
+    service_code: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    service_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    price: Mapped[int] = mapped_column(Integer, default=0)
+
+    # 🕐 Время
     photo_completed_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint('photographer_id', 'vin', 'service_code', 'year', 'month', name='uq_monthly_photo_unique'),
+    )
 
 
 
@@ -174,3 +209,5 @@ class EngineCheckLog(Base):
 
     # 🕐 Время
     checked_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+

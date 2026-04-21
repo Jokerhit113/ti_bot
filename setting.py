@@ -1,5 +1,4 @@
-import os
-from datetime import datetime
+import pytz
 
 BOT_TOKEN = "6087643706:AAHslk4SNmPnvNl_G3toMdRcvopv3gBjqAA"
 MAXPOSTER_TOKEN = 'YXV0b3Zla19sYWRhQG1heHBvc3Rlci5ydTpzZERGNzYxIUdramhmMQ'
@@ -33,7 +32,17 @@ GET_NEW_CAR = -1001955929220 # Поступление авто
 TEST_CHANEL = -1002004087450
 CURRENT_TUSK = -1002035715739 # Текущие задачи
 
-async def get_datetime():
-    now = datetime.now()
-    formatted_date = now.strftime("%d.%m.%Y %H:%M")
-    return formatted_date
+# 🕐 Часовой пояс Екатеринбурга (UTC+5)
+YEKATERINBURG_TZ = pytz.timezone('Asia/Yekaterinburg')
+
+# 🕐 Время ежедневных отчётов (часы)
+REPORT_TIMES = [8, 12, 15, 18]
+
+# 👥 Должности получателей отчётов
+REPORT_POSITIONS = [
+    "Главный администратор",
+    "Руководитель",
+    "Менеджер по приёму",
+    "Главный техник",
+    "Фотограф"
+]

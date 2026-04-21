@@ -4,7 +4,7 @@ from typing import Optional, List, Dict
 from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, distinct, and_
-from database.models import WorkCost, MonthlyWork, MonthlyPhotographer, EngineCheckLog
+from database.models import WorkCost, MonthlyWork, MonthlyPhotographer, EngineCheckLog, WorkCostPhotographer
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +57,35 @@ class WorkRepository:
 
         await self.session.commit()
         logger.info("💰 Таблица стоимостей работ инициализирована")
+
+    # async def init_photographer_work_costs(self, services: Dict[str, tuple]) -> None:
+    #     """
+    #     Инициализировать таблицу стоимостей работ фотографа
+    #
+    #     :param services: dict вида {
+    #         "wheels_blackening": ("Чернение колёс", 300),
+    #         "stickers_remove": ("Удаление наклеек", 500),
+    #         ...
+    #     }
+    #     """
+    #     for service_code, (service_name, default_price) in services.items():
+    #         # Формируем полный код услуги
+    #         full_code = f"photo_service:{service_code}"
+    #
+    #         # Проверяем, существует ли уже запись
+    #         existing = await self.get_work_cost(full_code)
+    #
+    #         if not existing:
+    #             work = WorkCost(
+    #                 service_code=full_code,
+    #                 service_name=service_name,
+    #                 price=default_price  # 🔧 Устанавливаем цену из словаря
+    #             )
+    #             self.session.add(work)
+    #             logger.info(f"💰 Добавлена услуга фотографа: {service_name} — {default_price}₽")
+    #
+    #     await self.session.commit()
+    #     logger.info("💰 Таблица стоимостей работ фотографа инициализирована")
 
     # ==================== РАБОТЫ ПОДГОТОВЩИКОВ ====================
 
@@ -151,6 +180,7 @@ class WorkRepository:
         result = await self.session.execute(stmt)
         count = result.scalar()
         return count or 0
+
 
     async def get_all_preparers_detailed_summary(self, year: int, month: int) -> List[Dict]:
         """
@@ -251,20 +281,29 @@ class WorkRepository:
 
     # ==================== РАБОТЫ ФОТОГРАФОВ ====================
 
-    async def add_photo_work(
+    # database/repositories/work_repo.py (добавь в класс WorkRepository)
+
+    async def add_photographer_work(
             self,
             photographer_id: int,
             photographer_name: str,
             vin: str,
             vehicle_id: Optional[int],
+            service_code: str,
+            service_name: str,
+            price: int,
             year: int,
             month: int
     ) -> MonthlyPhotographer:
-        """Добавить работу фотографа"""
+        """
+        Добавить работу фотографа с услугой и стоимостью
+        """
+        # Проверяем дубликат
         stmt = select(MonthlyPhotographer).where(
             and_(
                 MonthlyPhotographer.photographer_id == photographer_id,
                 MonthlyPhotographer.vin == vin,
+                MonthlyPhotographer.service_code == service_code,
                 MonthlyPhotographer.year == year,
                 MonthlyPhotographer.month == month
             )
@@ -281,17 +320,82 @@ class WorkRepository:
             photographer_id=photographer_id,
             photographer_name=photographer_name,
             vin=vin,
-            vehicle_id=vehicle_id
+            vehicle_id=vehicle_id,
+            service_code=service_code,
+            service_name=service_name,
+            price=price
         )
         self.session.add(photo)
         return photo
 
-    async def get_all_photographers_summary(self, year: int, month: int) -> List[Dict]:
-        """Получить сводку по всем фотографам за месяц"""
+    async def get_photographer_detailed_report(
+            self,
+            photographer_id: int,
+            year: int,
+            month: int
+    ) -> List[Dict]:
+        """
+        Получить детальный отчёт по работам фотографа с группировкой по VIN
+        """
+        stmt = select(MonthlyPhotographer).where(
+            and_(
+                MonthlyPhotographer.photographer_id == photographer_id,
+                MonthlyPhotographer.year == year,
+                MonthlyPhotographer.month == month
+            )
+        ).order_by(MonthlyPhotographer.photo_completed_at.desc())
+
+        result = await self.session.execute(stmt)
+        works = result.scalars().all()
+
+        # Группируем по VIN
+        grouped = {}
+        for work in works:
+            vin = work.vin
+
+            if vin not in grouped:
+                grouped[vin] = {
+                    'vin': vin,
+                    'vehicle_id': work.vehicle_id,
+                    'works': [],
+                    'total_price': 0,
+                    'dates': set()
+                }
+
+            grouped[vin]['works'].append({
+                'service_name': work.service_name,
+                'price': work.price,
+                'completed_at': work.photo_completed_at
+            })
+            grouped[vin]['total_price'] += work.price
+            grouped[vin]['dates'].add(work.photo_completed_at.strftime('%d.%m.%Y'))
+
+        # Конвертируем в список
+        report = []
+        for vin, data in grouped.items():
+            report.append({
+                'vin': vin,
+                'vehicle_id': data['vehicle_id'],
+                'works': data['works'],
+                'total_price': data['total_price'],
+                'dates': sorted(list(data['dates']), reverse=True)
+            })
+
+        return report
+
+    async def get_all_photographers_detailed_summary(
+            self,
+            year: int,
+            month: int
+    ) -> List[Dict]:
+        """
+        Получить список всех фотографов за месяц для детального отчёта
+        """
         stmt = select(
             MonthlyPhotographer.photographer_id,
             MonthlyPhotographer.photographer_name,
-            func.count(MonthlyPhotographer.id).label('total_photos'),
+            func.count(MonthlyPhotographer.id).label('total_works'),
+            func.sum(MonthlyPhotographer.price).label('total_price'),
             func.count(distinct(MonthlyPhotographer.vin)).label('total_vehicles')
         ).where(
             and_(
@@ -306,7 +410,8 @@ class WorkRepository:
             {
                 'photographer_id': row.photographer_id,
                 'photographer_name': row.photographer_name,
-                'total_photos': row.total_photos,
+                'total_works': row.total_works,
+                'total_price': row.total_price or 0,
                 'total_vehicles': row.total_vehicles
             }
             for row in result.all()
@@ -381,22 +486,60 @@ class WorkRepository:
             for row in result.all()
         ]
 
-    # database/repositories/work_repo.py (добавь в конец класса WorkRepository)
-
-    async def get_engine_checks_count(self, checker_id: int, year: int, month: int) -> int:
-        """
-        Получить количество сверок двигателя подготовщиком за месяц
-        """
-        from sqlalchemy import extract
-
-        stmt = select(func.count(EngineCheckLog.id)).where(
-            and_(
-                EngineCheckLog.checker_id == checker_id,
-                extract('year', EngineCheckLog.checked_at) == year,
-                extract('month', EngineCheckLog.checked_at) == month
-            )
-        )
-
+    async def get_photographer_work_cost(self, service_code: str) -> Optional[WorkCostPhotographer]:
+        """Получить стоимость работы фотографа по коду"""
+        stmt = select(WorkCostPhotographer).where(WorkCostPhotographer.service_code == service_code)
         result = await self.session.execute(stmt)
-        count = result.scalar()
-        return count or 0
+        return result.scalar_one_or_none()
+
+    async def get_all_photographer_work_costs(self) -> List[WorkCostPhotographer]:
+        """Получить все стоимости работ фотографа"""
+        stmt = select(WorkCostPhotographer).where(WorkCostPhotographer.is_active == True).order_by(
+            WorkCostPhotographer.service_name)
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
+
+    async def update_photographer_work_cost(self, service_code: str, price: int) -> bool:
+        """Обновить стоимость работы фотографа"""
+        stmt = select(WorkCostPhotographer).where(WorkCostPhotographer.service_code == service_code)
+        result = await self.session.execute(stmt)
+        work = result.scalar_one_or_none()
+
+        if not work:
+            return False
+
+        work.price = price
+        await self.session.commit()
+        return True
+
+    async def init_photographer_work_costs(
+            self,
+            services: Dict[str, str],
+            default_prices: Dict[str, int]
+    ) -> None:
+        """
+        Инициализировать таблицу стоимостей работ фотографа
+
+        :param services: dict {service_code: service_name}
+        :param default_prices: dict {service_code: default_price}
+        """
+        for service_code, service_name in services.items():
+            # Формируем полный код услуги
+            full_code = f"photo_service:{service_code}"
+
+            # Проверяем, существует ли уже запись
+            existing = await self.get_photographer_work_cost(full_code)
+
+            if not existing:
+                price = default_prices.get(service_code, 0)
+
+                work = WorkCostPhotographer(
+                    service_code=full_code,
+                    service_name=service_name,
+                    price=price
+                )
+                self.session.add(work)
+                logger.info(f"💰 [Фотограф] Добавлена услуга: {service_name} — {price}₽")
+
+        await self.session.commit()
+        logger.info("💰 [Фотограф] Таблица стоимостей работ инициализирована")

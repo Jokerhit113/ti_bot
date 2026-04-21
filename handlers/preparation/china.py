@@ -4,7 +4,8 @@ from aiogram.types import CallbackQuery
 
 from keyboards.china_kb import start_china, finish_china
 from keyboards.preparation_task import menu_preparation_task
-from setting import CHINA, get_datetime, AWAIT_PREPARATION
+from setting import CHINA, AWAIT_PREPARATION
+from services.get_datetime import get_datetime
 
 china_router = Router()
 

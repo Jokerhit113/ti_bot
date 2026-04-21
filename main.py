@@ -1,5 +1,6 @@
 # main.py
 import asyncio
+from datetime import datetime
 import logging
 import signal
 import sys
@@ -16,22 +17,24 @@ from handlers.car_info.get_autoteka import get_autoteka_router
 from handlers.preparation.await_preparation import await_preparation_router
 from handlers.preparation.carwash import carwash_router
 from handlers.preparation.china import china_router
-from handlers.preparation.photozone import photozone_router
+from handlers.preparation.photozone import photozone_router, PHOTOGRAPHER_SERVICES, PHOTOGRAPHER_DEFAULT_PRICES
 from handlers.admin_menu.statistics_check import statistics_check_router
 from handlers.stock.back_menu import back_menu_router
 from handlers.core.delete_message import delete_message_router
 from handlers.core.main_menu import main_menu_router
-from handlers.preparation.preparation_work import preparation_work_router
+from handlers.preparation.preparation_work import preparation_work_router, SERVICE_CATEGORIES
 from handlers.car_info.search_to_vin import search_to_vin_router
 from handlers.core.statistic import statistic_router
 from handlers.stock.stock import stock_router
 from handlers.preparation.to_preparation import to_preparation_router
 from handlers.preparation.tusk_engine_number import tusk_engine_number_router
-from handlers.core.work_tracking import work_tracking_router
+from handlers.core.reports_to_work import reports_to_work_router
+from services.get_datetime import YEKATERINBURG_TZ, get_datetime
+from services.scheduler import SchedulerService
 from services.sync_service import SyncService
 from setting import BOT_TOKEN, MAXPOSTER_TOKEN, MAIN_ADMIN_ID
 from database.repositories.work_repo import WorkRepository
-from handlers.core.work_tracking import SERVICE_CATEGORIES
+
 
 # ✅ Настройка логирования
 logging.basicConfig(
@@ -45,16 +48,19 @@ logger = logging.getLogger(__name__)
 bot: Bot = None
 dp: Dispatcher = None
 sync_service: SyncService = None
+scheduler_service: SchedulerService = None  # 🔧 Добавь
 
 
 async def on_startup():
     """Инициализация при запуске"""
-    global bot, dp, sync_service
+    global bot, dp, sync_service, scheduler_service
 
     logger.info("🚀 Запуск приложения...")
+    logger.info(f"🕐 Системное время: {datetime.now()}")
+    logger.info(f"🕐 Екатеринбург: {datetime.now(YEKATERINBURG_TZ)}")
+    logger.info(f"🕐 Формат для бота: {await get_datetime()}")
 
 
-    # 1. Инициализация БД
     # 1. Инициализация БД
     await init_db()
     logger.info("🗄️ База данных подключена")
@@ -63,6 +69,13 @@ async def on_startup():
     async with async_session() as session:
         repo = WorkRepository(session)
         await repo.init_work_costs(SERVICE_CATEGORIES)
+
+    async with async_session() as session:
+        repo = WorkRepository(session)
+        await repo.init_photographer_work_costs(
+            PHOTOGRAPHER_SERVICES,
+            PHOTOGRAPHER_DEFAULT_PRICES
+        )
 
     # 2. Создаём главного админа если нет
     async with async_session() as session:
@@ -101,7 +114,6 @@ async def on_startup():
 
     # 4. Подключаем хендлеры
     dp.include_router(admin_router)
-    dp.include_router(work_tracking_router)
     dp.include_router(stock_router)
     dp.include_router(main_menu_router)
     dp.include_router(back_menu_router)
@@ -119,23 +131,31 @@ async def on_startup():
     dp.include_router(get_all_photo_router)
     dp.include_router(china_router)
     dp.include_router(photozone_router)
+    dp.include_router(reports_to_work_router)
 
 
     # 5. Запуск синхронизации
     sync_service = SyncService(api_token=MAXPOSTER_TOKEN)
     sync_service.start()
 
+    # 🔧 6. Запуск планировщика отчётов
+    scheduler_service = SchedulerService(bot)
+    scheduler_service.start()
+
     logger.info("✅ Приложение готово к работе!")
 
 
 async def on_shutdown():
     """Завершение работы"""
-    global bot, sync_service
+    global bot, sync_service, scheduler_service  # 🔧 Добавь
 
     logger.info("🛑 Завершение работы...")
 
     if sync_service:
         await sync_service.stop()
+
+    if scheduler_service:
+        await scheduler_service.stop()
 
     if bot:
         await bot.session.close()

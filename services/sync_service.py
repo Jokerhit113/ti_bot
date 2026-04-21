@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from database.session import async_session
 from database.repositories.vehicle_repo import VehicleRepository
+from services.get_datetime import get_datetime_naive
 from services.maxposter_api import MaxPosterAPI, VehicleInfo
 from setting import MAXPOSTER_TOKEN
 
@@ -33,7 +34,7 @@ class SyncService:
         :return: статистика синхронизации
         """
         logger.info("🔄 Начало синхронизации с MaxPoster API")
-        start_time = datetime.now()
+        start_time = get_datetime_naive()
 
         stats = {
             'added': 0,
@@ -70,7 +71,7 @@ class SyncService:
             self.last_sync = datetime.now(timezone.utc)
             self.sync_count += 1
 
-            duration = (datetime.now() - start_time).total_seconds()
+            duration = (get_datetime_naive() - start_time).total_seconds()
             stats['duration'] = duration
 
             logger.info(

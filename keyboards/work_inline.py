@@ -42,6 +42,8 @@ def get_work_complete_keyboard() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
+# keyboards/work_inline.py (обнови get_month_select_keyboard)
+
 def get_month_select_keyboard(year: int, month: int) -> InlineKeyboardMarkup:
     """Клавиатура выбора месяца для отчёта"""
     builder = InlineKeyboardBuilder()
@@ -53,17 +55,21 @@ def get_month_select_keyboard(year: int, month: int) -> InlineKeyboardMarkup:
     )
 
     builder.row(
-        InlineKeyboardButton(text="👥 Подготовщики", callback_data="report_preparers"),
-        InlineKeyboardButton(text="📸 Фотографы", callback_data="report_photographers")
+        InlineKeyboardButton(text="👥 Подготовщики", callback_data="report_preparers")
     )
-    # 🔧 Добавляем кнопку скачивания отчёта с year/month
+
+    # 🔧 Добавляем кнопку "Подробно" для фотографов
     builder.row(
-        InlineKeyboardButton(
-            text="📩 Скачать отчёт",
-            callback_data=f"get_full_report:{year}:{month}"
-        )
+        InlineKeyboardButton(text="📋 Подробно по фотографам", callback_data="report_photographers_list")
     )
-    builder.row(InlineKeyboardButton(text="🔙 Назад", callback_data="admin:menu"))
+
+    builder.row(
+        InlineKeyboardButton(text="📩 Скачать отчёт", callback_data=f"get_full_report:{year}:{month}")
+    )
+
+    builder.row(
+        InlineKeyboardButton(text="🔙 Назад", callback_data="admin:menu")
+    )
 
     return builder.as_markup()
 
@@ -145,6 +151,54 @@ def get_preparer_vin_detail_keyboard(preparer_id: int, year: int, month: int) ->
             callback_data=f"report_preparer_detail:{preparer_id}:{year}:{month}"
         )
     )
+    builder.row(
+        InlineKeyboardButton(text="🏠 Главное меню", callback_data="admin:menu")
+    )
+
+    return builder.as_markup()
+
+
+# keyboards/work_inline.py (добавь в конец файла)
+
+def get_photographer_services_keyboard() -> InlineKeyboardMarkup:
+    """Клавиатура услуг фотографа"""
+    builder = InlineKeyboardBuilder()
+
+    builder.row(InlineKeyboardButton(text="🖤 Чернение колёс", callback_data="photo_service:wheels_blackening"))
+    builder.row(InlineKeyboardButton(text="🏷️ Удаление наклеек", callback_data="photo_service:stickers_remove"))
+    builder.row(InlineKeyboardButton(text="🧹 Удаление скотча", callback_data="photo_service:tape_remove"))
+    builder.row(InlineKeyboardButton(text="🪑 Снятие/Установка чехлов", callback_data="photo_service:covers"))
+    builder.row(InlineKeyboardButton(text="🧽 Пылесос салона", callback_data="photo_service:vacuum"))
+    builder.row(InlineKeyboardButton(text="🎨 Покраска дисков", callback_data="photo_service:paint_disks"))
+    builder.row(InlineKeyboardButton(text="✨ Полировка пластика", callback_data="photo_service:plastic_polish"))
+
+    builder.row(
+        InlineKeyboardButton(text="✅ Завершить фотосессию", callback_data="finish_photozone")
+    )
+
+    return builder.as_markup()
+
+
+def get_photographer_detail_keyboard(photographer_id: int, year: int, month: int,
+                                     vin: str = None) -> InlineKeyboardMarkup:
+    """Клавиатура для детального отчёта фотографа"""
+    builder = InlineKeyboardBuilder()
+
+    if vin:
+        builder.row(
+            InlineKeyboardButton(
+                text="🔙 К списку автомобилей",
+                callback_data=f"report_photographer_detail:{photographer_id}:{year}:{month}"
+            )
+        )
+    else:
+        builder.row(
+            InlineKeyboardButton(
+                text="🔙 К списку фотографов",
+                callback_data="report_photographers_list"
+            )
+        )
+
     builder.row(
         InlineKeyboardButton(text="🏠 Главное меню", callback_data="admin:menu")
     )

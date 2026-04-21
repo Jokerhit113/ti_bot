@@ -8,7 +8,8 @@ from keyboards.main_menu_inline import back_to_main_menu_kb
 from keyboards.preparation_task import get_keyboard_preparation_task, end_start_preparation_task, menu_preparation_task
 from keyboards.preparation_work_kb import get_services_categories_keyboard
 from keyboards.reply_keyboard.preparation_task_reply import get_services_reply_keyboard
-from setting import PREPARATION, get_datetime, AWAIT_PREPARATION
+from setting import AWAIT_PREPARATION
+from services.get_datetime import get_datetime
 from states import PreparationState
 
 to_preparation_router = Router()
@@ -83,7 +84,7 @@ async def start_preparation(callback: CallbackQuery):
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             date_time = await get_datetime()
             await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
                                                         f"{existing.last_name} {existing.first_name} <b>Взял автомобиль в работу! {date_time}</b>",
@@ -101,7 +102,7 @@ async def end_preparation(callback: CallbackQuery):
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             date_time = await get_datetime()
             await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
                                                         f"{existing.last_name} {existing.first_name} <b>Завершил подготовку! {date_time}</b>",
@@ -119,7 +120,7 @@ async def preparation_is_completed(callback: CallbackQuery):
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             date_time = await get_datetime()
             await callback.message.edit_caption(caption=f"{callback.message.caption}\n\n"
                                                         f"Подготовка Завершена! {date_time}",

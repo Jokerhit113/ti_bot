@@ -4,6 +4,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field
+from services.get_datetime import get_datetime_naive
 
 # ✅ Исправлено: __name__ вместо name
 logger = logging.getLogger(__name__)
@@ -177,9 +178,9 @@ class MaxPosterAPI:
         return_raw: bool = False
     ) -> List[VehicleInfo]:
         if date_from is None:
-            date_from = datetime.now() - timedelta(days=1000)
+            date_from = get_datetime_naive() - timedelta(days=1000)
         if date_to is None:
-            date_to = datetime.now()
+            date_to = get_datetime_naive()
 
         all_vehicles_raw = []
         offset = 0

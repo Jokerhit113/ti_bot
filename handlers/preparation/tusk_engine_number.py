@@ -66,7 +66,7 @@ async def start_tusk_engine_number(callback: CallbackQuery):
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             await callback.message.edit_caption(
                 caption=f"{callback.message.caption}\n\n"
                         f"{existing.last_name} {existing.first_name} Взял задачу в работу.",
@@ -78,13 +78,14 @@ async def start_tusk_engine_number(callback: CallbackQuery):
     else:
         await callback.answer("Нет Доступа к сверке", show_alert=True)
 
+
 @tusk_engine_number_router.callback_query(F.data == "end_tusk_engine_number")
 async def end_tusk_engine_number(callback: CallbackQuery):
     """Подготовщик завершил сверку"""
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             await callback.message.edit_caption(
                 caption=f"{callback.message.caption}\n\n"
                         f"{existing.last_name} {existing.first_name} Завершил задачу.",
@@ -104,7 +105,7 @@ async def response_engine_tusk(callback: CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
     existing = await get_info_user_to_db(user_id)
     if existing:
-        if existing.position == "Техник":
+        if existing.position in ["Техник", "Главный техник", "Главный Администратор"]:
             # Определяем результат
             if callback.data == "respond":
                 response_tusk = "✅ Номер Двигателя Соответствует"

@@ -5,7 +5,8 @@ from aiogram.types import CallbackQuery
 from keyboards.main_menu_inline import get_vehicle_details_keyboard
 from keyboards.carwash_kb import menu_carwash_task, start_carwash, finish_carwash
 from keyboards.preparation_task import menu_preparation_task
-from setting import get_datetime, CAR_WASH, AWAIT_PREPARATION
+from setting import CAR_WASH, AWAIT_PREPARATION
+from services.get_datetime import get_datetime
 
 carwash_router = Router()
 
