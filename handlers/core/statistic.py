@@ -44,13 +44,13 @@ async def handle_stock_stats(callback: CallbackQuery, state: FSMContext):
         f"🚨 <b>Юридические проблемы:</b> {inlegal}\n"
         f"🧾 <b>Прочие проблемы:</b> {inproblems}\n\n"
         f"❗️ <b>На складе без поставленных задач:</b> {cars_await}\n\n"
-        
-        
-        
+
+
+
         f"🔄 <b>Последняя синхронизация:</b> {stats['last_sync'].strftime('%d.%m.%Y %H:%M') if stats['last_sync'] else 'Никогда'}\n"
     )
 
-    await callback.message.answer(text=text,
+    await callback.message.edit_text(text=text,
         parse_mode=ParseMode.HTML,
                                   reply_markup=await get_statistic_kb(incontent, inrepair, inpresalepreparation,
                                                                       inreserve, inlogistics, inlegal, inproblems)

@@ -9,6 +9,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
+from TEST.test_repo import test_router_router
 from database.session import init_db, close_db, async_session
 from handlers.admin_menu.admin import admin_router
 from handlers.car_info.check_notes import check_notes_router
@@ -132,6 +133,9 @@ async def on_startup():
     dp.include_router(china_router)
     dp.include_router(photozone_router)
     dp.include_router(reports_to_work_router)
+
+
+    dp.include_router(test_router_router)
 
 
     # 5. Запуск синхронизации

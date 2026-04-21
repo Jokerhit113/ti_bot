@@ -95,7 +95,14 @@ async def handle_service_select(callback: CallbackQuery, state: FSMContext):
     service_name = await get_name_preparation_work(service_code)
 
     data = await state.get_data()
-    vin = data.get("current_vin")
+
+    text_caption = callback.message.caption or ""
+    vin = None
+    for line in text_caption.split('\n'):
+        if '🔢 VIN:' in line:
+            vin = line.split('🔢 VIN:')[1].strip()
+            break
+
     vehicle_id = data.get("current_vehicle_id")
 
     if not vin:

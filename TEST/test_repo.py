@@ -1,54 +1,31 @@
-# TEST/test_repo.py
-import asyncio
-import logging
-from setting import MAXPOSTER_TOKEN, DATABASE_URL
-from database.session import init_db, async_session, close_db  # ✅ Добавил close_db
-from database.repositories.vehicle_repo import VehicleRepository
-from services.maxposter_api import MaxPosterAPI
+# handlers/admin.py (добавь в конец файла)
+from aiogram import Router, F
+from aiogram.types import CallbackQuery
+from handlers.admin_menu.admin import check_main_admin
+from services.scheduler import SchedulerService
+from setting import REPORT_POSITIONS
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s")
-logger = logging.getLogger(__name__)
+test_router_router = Router()
 
+@test_router_router.callback_query(F.data == "send_stock_report_now")
+async def handle_send_report_now(callback: CallbackQuery):
+    """Отправить отчёт по складу немедленно (для тестирования)"""
+    if not await check_main_admin(callback.from_user.id):
+        await callback.answer("❌ Доступ запрещён", show_alert=True)
+        return
 
-async def test_repo():
-    """Тест репозитория"""
-    await init_db()
-    logger.info("🗄️ БД инициализирована")
+    await callback.answer("📩 Отправляю отчёт...", show_alert=True)
 
-    api = MaxPosterAPI(auth_token=MAXPOSTER_TOKEN)
+    scheduler = SchedulerService(callback.bot)
+    sent_count = await scheduler.send_report_now(REPORT_POSITIONS)
 
-    try:
-        # Получаем 5 авто из API
-        vehicles = await api.get_vehicles_from_stock(max_vehicles=5)
-        logger.info(f"📦 Получено {len(vehicles)} авто из API")
+    # 🔧 ИСПРАВЛЕНО: Проверяем что sent_count не None
+    if sent_count is None:
+        sent_count = 0
 
-        # ✅ Сохраняем в БД с правильным управлением сессией
-        async with async_session() as session:
-            repo = VehicleRepository(session)
-
-            for v in vehicles:
-                db_v = await repo.upsert_vehicle(v)
-                logger.info(f"   ✓ {db_v.brand} {db_v.model} ({db_v.vin})")
-
-            await session.commit()
-            await session.close()  # ✅ Явно закрываем сессию
-
-        # Получаем статистику
-        async with async_session() as session:
-            repo = VehicleRepository(session)
-            stats = await repo.get_sync_stats()
-
-            print(f"\n📊 Статистика БД:")
-            print(f"   Всего: {stats['total_vehicles']}")
-            print(f"   В продаже: {stats['in_sale']}")
-            print(f"   Последняя синхронизация: {stats['last_sync']}")
-
-            await session.close()  # ✅ Явно закрываем сессию
-
-    finally:
-        await api.close()
-        await close_db()  # ✅ Закрываем движок БД
-
-
-if __name__ == "__main__":
-    asyncio.run(test_repo())
+    await callback.message.answer(
+        f"✅ <b>Отчёт отправлен</b>\n\n"
+        f"📩 Получателей: {sent_count}\n"
+        f"👥 Должности: {', '.join(REPORT_POSITIONS)}",
+        parse_mode="HTML"
+    )

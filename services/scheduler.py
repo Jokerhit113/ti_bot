@@ -26,9 +26,11 @@ class SchedulerService:
 
         # 👥 Должности получателей отчётов
         self.report_positions = [
-            "Главный администратор",
+            "Главный Администратор",
             "Руководитель",
-            "Менеджер по приёму"
+            "Менеджер по приёму",
+            "Главный техник",
+            "Фотограф"
         ]
 
     async def _wait_until_next_report(self) -> float:
@@ -110,4 +112,6 @@ class SchedulerService:
             positions = self.report_positions
 
         logger.info("📩 Отправка отчёта по запросу")
-        await self.report_service.send_stock_report(positions)
+        # 🔧 ИСПРАВЛЕНО: Возвращаем sent_count
+        sent_count = await self.report_service.send_stock_report(positions)
+        return sent_count  # ← Добавь return

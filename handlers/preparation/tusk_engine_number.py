@@ -136,7 +136,7 @@ async def response_engine_tusk(callback: CallbackQuery, state: FSMContext):
 
             await callback.message.edit_caption(
                 caption=f"{callback.message.caption}\n\n"
-                        f"{existing.last_name} {existing.first_name} Произвёл сверку:"
+                        f"{existing.last_name} {existing.first_name} Произвёл сверку:\n"
                         f"<b>{response_tusk}</b>",
                 parse_mode=ParseMode.HTML,
                 reply_markup=None
